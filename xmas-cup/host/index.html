@@ -127,6 +127,8 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
  .sheet .er{gap:1px 18px}.sheet .er .e{font-size:19px}.sheet .line{min-height:22px}.sheet p{margin:6px 0}
 }
 @page{size:A4;margin:12mm}
+@page land{size:A4 landscape;margin:10mm}
+@media print{#scoresheet{page:land}#scoresheet table.sb{table-layout:fixed;width:100%}#scoresheet .sb th{font-size:15px;text-align:center;height:14mm}#scoresheet .sb td{height:19.5mm;font-size:16px}#scoresheet .sb td:first-child{font:400 18px "Lilita One",sans-serif;color:#a3151f}}
 </style>
 </head>
 <body class="hide">
