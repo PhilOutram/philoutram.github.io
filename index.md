@@ -26,6 +26,7 @@ layout: default
 
 ## Games
 - <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup](xmas-cup/)
+- <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup - host](xmas-cup/host/)
 - <img class="app-icon" src="assets/icons/family-games.svg" alt=""> [Family Games](https://family-games-drab.vercel.app/)
 - <img class="app-icon" src="assets/icons/game-rules.svg" alt=""> [Family Game Rules](game-rules)
 - <img class="app-icon" src="assets/icons/hunters.svg" alt=""> [Hunters](https://hunters-sigma.vercel.app/) - work in progress
@@ -60,4 +61,4 @@ layout: default
 - <img class="app-icon" src="assets/icons/dartmoor-tour.svg" alt=""> [Dartmoor Photography Tour](dartmoor-photo-tour/)
 
 
-v1.14
+v1.15
