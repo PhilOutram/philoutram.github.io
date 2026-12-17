@@ -60,7 +60,7 @@ body:not(.hide) .opts span.ok{color:var(--holly);text-decoration:underline 3px v
 .dc{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .dc .pz{min-height:130px;display:grid;place-items:center;padding:12px;font:800 26px/1.1 Nunito,sans-serif;text-align:center;position:relative;color:#2a1215;background:#fff}
 .dc .n{position:absolute;top:6px;left:8px;font:400 18px "Lilita One",sans-serif;color:var(--red)}
-.dc .a{padding:8px 12px;border-top:2px solid var(--line);min-height:40px;font-size:15px}
+.dc .a{padding:0 12px 10px;min-height:0;font-size:15px;text-align:center}.dc .pz{display:flex;align-items:center;justify-content:center}
 .em{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
 .em div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
 .em .e{font-size:30px;letter-spacing:4px;display:block}
@@ -117,7 +117,7 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
  ol.q li{padding:4px 0;break-inside:avoid}
  .dc{break-inside:avoid}.dc .pz{min-height:100px;font-size:22px}
  .sheet .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- .sheet .dc .a{min-height:36px}
+ .sheet .dc .a{min-height:36px;border-top:1.5px solid #ccc;padding-top:6px}
  h2{font-size:28px;break-after:avoid}
  section{break-inside:auto}
  .gen>div,.hum>div{break-inside:avoid}
