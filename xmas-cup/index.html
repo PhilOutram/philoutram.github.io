@@ -115,8 +115,10 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const dots=()=>{$('dots').innerHTML=ITEMS.map((_,i)=>`<i class="${i<done?'on':''}"></i>`).join('');$('cnt').textContent=done+' / '+N};
 const show=()=>{card.classList.toggle('hid',hid);card.innerHTML=esc(q[0])+`<small>Drawer ${done%2?'B':'A'}: draw this!</small>`};
-const finish=()=>{clearInterval(tick);tick=null;const tm=fmt(Date.now()-t0);$('clk').textContent=tm;card.classList.remove('hid');card.classList.add('done');card.innerHTML=`All done in ${tm}!<small>Shout "Christmas Cup!" and show the host</small>`;$('play').hidden=true;$('peek').hidden=true};
-$('start').addEventListener('click',()=>{q=shuf(ITEMS);done=0;hid=false;t0=Date.now();card.classList.remove('done');tick=setInterval(()=>$('clk').textContent=fmt(Date.now()-t0),500);$('start').hidden=true;$('play').hidden=false;$('peek').hidden=false;dots();show()});
+let ac=null;
+const fanfare=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const n=ac.currentTime;[[523,0,.14],[659,.14,.14],[784,.28,.14],[1047,.42,.5],[784,.62,.14],[1047,.76,.7]].forEach(([f,st,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,n+st);g.gain.exponentialRampToValueAtTime(.35,n+st+.02);g.gain.exponentialRampToValueAtTime(.0001,n+st+d);o.connect(g).connect(ac.destination);o.start(n+st);o.stop(n+st+d+.05)})}catch(e){}};
+const finish=()=>{fanfare();clearInterval(tick);tick=null;const tm=fmt(Date.now()-t0);$('clk').textContent=tm;card.classList.remove('hid');card.classList.add('done');card.innerHTML=`All done in ${tm}!<small>Shout "Christmas Cup!" and show the host</small>`;$('play').hidden=true;$('peek').hidden=true};
+$('start').addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}q=shuf(ITEMS);done=0;hid=false;t0=Date.now();card.classList.remove('done');tick=setInterval(()=>$('clk').textContent=fmt(Date.now()-t0),500);$('start').hidden=true;$('play').hidden=false;$('peek').hidden=false;dots();show()});
 $('got').addEventListener('click',()=>{if(!tick)return;q.shift();done++;dots();hid=false;q.length?show():finish()});
 $('pass').addEventListener('click',()=>{if(!tick||q.length<2)return;q.push(q.shift());show()});
 $('peek').addEventListener('click',()=>{hid=!hid;show()});
