@@ -291,13 +291,13 @@ html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
   <h2>Round 6: Hum That Song</h2>
   <div class="hum">
    <div class="tool">
-    <div class="song" id="song" aria-live="polite">Tap Next song<small>Tap Next song, show the hummer, then tap Start.</small></div>
+    <div class="song" id="song" aria-live="polite">Tap Start!<small>Show the song to the first hummer, then tap Start timer.</small></div>
     <div class="tally" style="margin:12px 0"><div><span>Hum time</span><strong id="htime">20</strong></div></div>
-    <div class="hbar"><button class="btn" id="next" type="button">Next song</button><button class="btn" id="hstart" type="button" style="background:#1f6b45">Start</button><button class="btn" id="hgot" type="button" style="background:#f2c14e;color:#2a1215">Guessed it!</button></div>
+    <div class="hbar"><button class="btn" id="next" type="button" style="background:#f2c14e;color:#2a1215">Start!</button><button class="btn" id="hstart" type="button" style="background:#1f6b45" disabled>Start timer</button><button class="btn" id="hskip" type="button" disabled>Skip Song (2)</button></div>
    </div>
    <div>
     <h3>Rules</h3>
-    <p>Go round the room so everyone hums once. No words, no "la la", no actions. 20 seconds. The hummer's own partner can't guess. Tap Start when they begin: the last five seconds tick, and time running out gets a sad trombone. Tap Guessed it! for a fanfare. First other team to shout the title gets 1 point, and the hummer's team gets 1 point if anyone gets it in time. Too hard? Hummer can draw again once.</p>
+    <p>Go round the room so everyone hums once. No words, no "la la", no actions. 20 seconds. The hummer's own partner can't guess. Tap Start timer when they begin: the last five seconds tick, and time running out gets a sad trombone. If someone guesses it, tap Next Player for a fanfare and the next song. First other team to shout the title gets 1 point, and the hummer's team gets 1 point if anyone gets it in time. Don't know the song? Each hummer can skip up to two songs. Skipped songs go back in the hat for someone else.</p>
    </div>
   </div>
   <h3 style="margin-top:20px">All the songs (for printing or picking by hand)</h3>
@@ -442,16 +442,16 @@ tog.addEventListener('click',()=>{st.ans=!st.ans;setAns(st.ans);save()});
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 
-let bag=[];
+let bag=[],cur=null,skips=2,started=false;
 const song=$('song');
-$('next').addEventListener('click',()=>{
- if(!bag.length)bag=shuf(SONGS);
- const [t,d]=bag.pop();
+const showSong=()=>{
+ if(!bag.length)bag=shuf(SONGS.filter(x=>x!==cur));
+ cur=bag.pop();const [t,d]=cur;
  song.innerHTML=`${esc(t)}<small>${d} · ${bag.length} left in the hat</small>`;
  song.classList.add('pop');setTimeout(()=>song.classList.remove('pop'),200);
-});
-
-
+};
+const skipBtn=$('hskip');
+const setSkip=()=>{skipBtn.textContent=`Skip Song (${skips})`;skipBtn.disabled=!started||skips<=0;skipBtn.style.opacity=skipBtn.disabled?.4:1};
 
 {
  let ac=null,ht=null,left=20;
@@ -461,13 +461,27 @@ $('next').addEventListener('click',()=>{
  const win=()=>{if(!ac)return;[[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f,st])=>tone(f,f,st,.25,'triangle',.3))};
  const tickBeep=()=>{if(ac)tone(880,880,0,.08,'square',.08)};
  const stop=()=>{clearInterval(ht);ht=null};
+ const reset=()=>{stop();left=20;tEl.textContent=20;tEl.style.color=''};
+ const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}};
  $('hstart').addEventListener('click',()=>{
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}
-  stop();left=20;tEl.textContent=left;tEl.style.color='';
+  audio();reset();
   ht=setInterval(()=>{left--;tEl.textContent=left;if(left<=5&&left>0)tickBeep();if(left<=0){stop();tEl.textContent="Time's up!";tEl.style.color='#a3151f';fail()}},1000);
  });
- $('next').addEventListener('click',()=>{stop();left=20;tEl.textContent=20;tEl.style.color=''});
- $('hgot').addEventListener('click',()=>{if(!ht)return;stop();tEl.textContent='Got it!';tEl.style.color='#1f6b45';win()});
+ $('next').addEventListener('click',()=>{
+  audio();
+  if(ht){win()}
+  reset();showSong();skips=2;started=true;
+  $('next').textContent='Next Player';$('hstart').disabled=false;setSkip();
+ });
+ skipBtn.addEventListener('click',()=>{
+  if(!started||skips<=0)return;
+  const old=cur;reset();
+  if(!bag.length)bag=shuf(SONGS.filter(x=>x!==old));
+  bag.splice(Math.floor(Math.random()*bag.length),0,old);
+  showSong();
+  skips--;setSkip();
+ });
+ setSkip();
 }
 
 
