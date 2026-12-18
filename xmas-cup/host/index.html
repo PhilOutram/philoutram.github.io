@@ -200,10 +200,9 @@ html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
   </div>
   <div class="steps">
    <div class="step"><b class="t">Over drinks</b><div><h3>Teams and the picture rounds</h3><p>Let people pair themselves up into teams of two and write a team name on their sheets. They do <strong>Round 1: Dingbats</strong> and <strong>Round 2: Emoji</strong> on paper in their own time while they chat.</p></div></div>
-   <div class="step"><b class="t">Golden Bauble</b><div><h3>One joker per team</h3><p>Each team ticks the Golden Bauble on one of Rounds 1 to 4 before it's marked. That round's score is doubled.</p></div></div>
    <div class="step"><b class="t">At the table</b><div><h3>Quiz rounds on phones</h3><p>Every round on the players' page is locked. Read out a round's <strong>start word</strong> to open <strong>Round 3: Trivia</strong> and <strong>Round 4: Young vs Old</strong>. Teams circle answers on their sheet. Then read out the round's <strong>answer word</strong> so teams can swap sheets and mark. Tap Show answers to see all the words below.</p></div></div>
    <div class="step"><b class="t">Games</b><div><h3>Drawing race and Hum That Song</h3><p>Run <a href="#r4">Round 5</a> with the race controller and <a href="#r5">Round 6</a> with the song picker and 20-second timer on this page.</p></div></div>
-   <div class="step"><b class="t">The end</b><div><h3>Add up and crown the winners</h3><p>Fill in the score sheet, add any Golden Bauble bonus and use the tiebreaker if needed.</p></div></div>
+   <div class="step"><b class="t">The end</b><div><h3>Add up and crown the winners</h3><p>Fill in the score sheet and use the tiebreaker if needed.</p></div></div>
   </div>
   <div class="box" style="margin-top:16px">
    <h3>Tiebreakers</h3>
@@ -305,18 +304,18 @@ html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
  <div class="wrap">
   <div class="sheet" id="dingsheet">
    <div class="hd"><h3>The Christmas Cup · Round 1: Dingbats</h3><div style="display:flex;gap:8px;align-items:flex-end;flex:1 1 260px">Team name <span class="line"></span></div><img class="sqr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt=""></div>
-   <p>One point each. <span class="bauble"><i></i> Golden Bauble</span></p>
+   <p>One point each.</p>
    <div class="dg" id="dings"></div>
   </div>
 
   <div class="sheet" id="answersheet">
    <div class="hd"><h3>The Christmas Cup · answer sheet</h3><div style="display:flex;gap:8px;align-items:flex-end;flex:1 1 260px">Team name <span class="line"></span></div><img class="sqr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt=""></div>
-   <p><strong>Round 2: Emoji Christmas.</strong> <span class="bauble"><i></i> Golden Bauble</span></p>
+   <p><strong>Round 2: Emoji Christmas.</strong></p>
    <div class="er" id="ems"></div>
-   <p style="margin-top:14px"><strong>Round 3: Christmas crackers trivia.</strong> On your phone. Circle one letter. <span class="bauble"><i></i> Golden Bauble</span></p>
+   <p style="margin-top:14px"><strong>Round 3: Christmas crackers trivia.</strong> On your phone. Circle one letter.</p>
    <div class="mc" id="mcs"></div>
    <p style="display:flex;gap:8px;align-items:flex-end;margin:10px 0 0"><strong id="bon">Bonus:</strong> <span class="line"></span></p>
-   <p style="margin-top:14px"><strong>Round 4: Young vs Old.</strong> On your phone. Circle one letter. <span class="bauble"><i></i> Golden Bauble</span></p>
+   <p style="margin-top:14px"><strong>Round 4: Young vs Old.</strong> On your phone. Circle one letter.</p>
    <p style="margin:4px 0"><em>Teen life</em></p><div class="mc" id="r3a"></div>
    <p style="margin:8px 0 4px"><em>Grown-ups' world</em></p><div class="mc" id="r3b"></div>
    <p style="margin-top:14px;display:flex;gap:8px;align-items:flex-end"><strong>Tiebreaker:</strong> EastEnders, Christmas 1986, millions watching <span class="line"></span></p>
@@ -325,7 +324,7 @@ html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
   <div class="sheet" id="scoresheet">
    <div class="hd"><h3>The Christmas Cup · score sheet</h3><img class="sqr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt=""></div>
    <div class="scroll"><table class="sb">
-    <thead><tr><th>Team</th><th>R1 Dingbats /14</th><th>R2 Emoji /15</th><th>R3 Trivia /15</th><th>R4 Young vs Old /16</th><th>R5 Draw race</th><th>R6 Hum</th><th>Golden Bauble bonus</th><th>Total</th></tr></thead>
+    <thead><tr><th>Team</th><th>R1 Dingbats /14</th><th>R2 Emoji /15</th><th>R3 Trivia /15</th><th>R4 Young vs Old /16</th><th>R5 Draw race</th><th>R6 Hum</th><th>Total</th></tr></thead>
     <tbody id="sbody"></tbody>
    </table></div>
   </div>
@@ -362,7 +361,7 @@ $('mcs').innerHTML=MC.map((_,n)=>`<span>${n+1}${[...L].map(l=>`<i>${l}</i>`).joi
 
 const EM=[
  ["Christmas phrases",[["🔥🍫","Hot chocolate"],["❄️🙍‍♂️","Snowman"],["🫚🍞🏠","Gingerbread house"],["🍒🍊🍰","Fruitcake"],["🦌🔴👃🦌","Rudolph the Red-Nosed Reindeer"]]],
- ["Christmas songs and films",[["🎸🔄🎄","Rockin' Around the Christmas Tree"],["🐻‍❄️🚂","The Polar Express"],["🚗🏠➡️🎄","Driving Home for Christmas"],["😴💭🤍🎄","(I'm Dreaming of a) White Christmas"]]],
+ ["Christmas songs and films",[["🎸🔄🎄","Rockin' Around the Christmas Tree"],["🐻‍❄️🚂","The Polar Express"],["🚗🏠➡️🎄","Driving Home for Christmas"],["😴💭❄️🎄","(I'm Dreaming of a) White Christmas"]]],
  ["Christmas carols",[["🤫🌃","Silent Night"],["1️⃣🚫🅻","The First Noel"],["👁️🪚🚢🚢🚢","I Saw Three Ships"],["📅📅📅📅📅📅📅📅📅📅📅📅🎄","The Twelve Days of Christmas"],["🤴🤴🤴","We Three Kings"],["🥁👦","The Little Drummer Boy"]]]
 ];
 {let k=0;
@@ -424,7 +423,7 @@ const SONGS=[
 $('songs').innerHTML=SONGS.map(([t,d])=>`<li>${t} <span class="note">· ${d}</span></li>`).join('');
 
 const NAMES=Array.from({length:8},(_,i)=>"Team "+(i+1));
-$('sbody').innerHTML=NAMES.map((_,i)=>`<tr><td><span class="tn">Team ${i+1}</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
+$('sbody').innerHTML=NAMES.map((_,i)=>`<tr><td><span class="tn">Team ${i+1}</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
 
 let st={};try{st=JSON.parse(localStorage.getItem('xcup')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('xcup',JSON.stringify(st))}catch(e){}};
