@@ -435,8 +435,8 @@ const save=()=>{try{localStorage.setItem('xcup',JSON.stringify(st))}catch(e){}};
 
 const tog=$('tog');
 const setAns=v=>{document.body.classList.toggle('hide',!v);tog.textContent=v?'Hide answers':'Show answers';tog.setAttribute('aria-pressed',v)};
-if(document.documentElement.classList.contains('pdf-host'))setAns(true);else setAns(st.ans!==false);
-tog.addEventListener("click",()=>{st.ans=(st.ans===false);setAns(st.ans);save()});
+if(document.documentElement.classList.contains('pdf-host'))setAns(true);else setAns(st.showA!==false);
+tog.addEventListener("click",()=>{st.showA=(st.showA===false);setAns(st.showA);save()});
 
 
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
