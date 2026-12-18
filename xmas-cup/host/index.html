@@ -143,7 +143,7 @@ html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
 @media print{#scoresheet{page:land}#scoresheet table.sb{table-layout:fixed;width:100%}#scoresheet .sb th{font-size:15px;text-align:center;height:14mm}#scoresheet .sb td{height:17.5mm;font-size:16px}#scoresheet .sb td:first-child{font:400 18px "Lilita One",sans-serif;color:#a3151f}}
 </style>
 </head>
-<body class="hide">
+<body>
 
 <header class="band hero">
  <div class="wrap">
@@ -186,7 +186,7 @@ html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
 
 <nav aria-label="Sections">
  <a href="#order">How to use</a><a href="#dingbats">R1 Dingbats</a><a href="#r2">R2 Emoji</a><a href="#r1">R3 Trivia</a><a href="#r3">R4 Young vs Old</a><a href="#r4">R5 Draw race</a><a href="#r5">R6 Hum</a>
- <button class="tog" id="tog" type="button" aria-pressed="false">Show answers</button>
+ <button class="tog" id="tog" type="button" aria-pressed="true">Hide answers</button>
 </nav>
 
 <section class="band" id="order">
@@ -435,8 +435,8 @@ const save=()=>{try{localStorage.setItem('xcup',JSON.stringify(st))}catch(e){}};
 
 const tog=$('tog');
 const setAns=v=>{document.body.classList.toggle('hide',!v);tog.textContent=v?'Hide answers':'Show answers';tog.setAttribute('aria-pressed',v)};
-if(document.documentElement.classList.contains('pdf-host'))setAns(true);else setAns(!!st.ans);
-tog.addEventListener('click',()=>{st.ans=!st.ans;setAns(st.ans);save()});
+if(document.documentElement.classList.contains('pdf-host'))setAns(true);else setAns(st.ans!==false);
+tog.addEventListener("click",()=>{st.ans=(st.ans===false);setAns(st.ans);save()});
 
 
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
