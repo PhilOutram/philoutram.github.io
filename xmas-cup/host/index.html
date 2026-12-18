@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Christmas Cup</title>
-<meta name="claude:search" content="A ready-to-run Christmas party quiz kit for pairs: host running order, a no-family pair draw tool, multiple-choice festive trivia, emoji and dingbat puzzles, a young versus old round, a phone-timed drawing round and a hum-the-song game. Red and gold festive page with a trophy illustration, answer toggle for the quizmaster and printable answer sheets and scoreboard.">
+<meta name="claude:search" content="A ready-to-run Christmas party quiz kit for teams of two: how-to steps, printable player and score sheets, dingbats, emoji, multiple-choice trivia, a young versus old round, a drawing race controller and a hum-the-song game with a timer. Red and gold festive page with a trophy illustration and an answer toggle for the quizmaster.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +24,7 @@ h2{font-size:clamp(30px,5vw,44px)}h3{font-size:24px}
 .hero svg{width:100%;max-height:340px}
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .facts span{background:rgba(0,0,0,.22);border-radius:99px;padding:6px 14px;font-weight:700}
-@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:200px}.tog{order:-1;margin-left:0}.step{grid-template-columns:64px minmax(0,1fr);gap:10px}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:120px}.tog{order:-1;margin-left:0}.step{grid-template-columns:64px minmax(0,1fr);gap:10px}}
 nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;display:flex;gap:6px;align-items:center;padding:8px max(5vw,16px);overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:8px 10px;border-radius:8px}
 nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15)}
@@ -47,6 +47,8 @@ body.hide .ans{filter:blur(6px);user-select:none}
 textarea{width:100%;min-height:150px;font:16px/1.5 Nunito,sans-serif;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .btn{background:var(--red);color:#fff;border:0;border-radius:10px;font:800 16px Nunito,sans-serif;padding:12px 18px;min-height:44px;cursor:pointer;margin:10px 8px 0 0}
 .btn.g{background:var(--holly)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.pl{display:flex;flex-wrap:wrap;gap:8px}.pl .btn{margin:0;flex:1 1 180px}
 .pairs{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .pairs li{background:var(--soft);border-radius:10px;padding:10px 14px}
 .pairs b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:19px;color:var(--red)}
@@ -104,7 +106,12 @@ th,td{border:1.5px solid #999;padding:8px;text-align:left}
 @media(prefers-reduced-motion:no-preference){.song{transition:transform .2s}.song.pop{transform:scale(1.03)}}
 /* PDF variants */
 html.pdf-host nav,html.pdf-host .tool,html.pdf-host #sheets,html.pdf-host .hero svg,html.pdf-host footer{display:none!important}
-html.pdf-sheets body>*:not(#sheets){display:none!important}
+html.pdf-players body>*:not(#sheets),html.pdf-score body>*:not(#sheets){display:none!important}
+html.pdf-players #scoresheet,html.pdf-score #dingsheet,html.pdf-score #answersheet{display:none!important}
+html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
+.sqr{width:64px;height:64px;margin-left:auto;flex:none}
+.tn{display:block;font:400 11px Nunito,sans-serif;color:#aaa;margin:-4px 0 0 -2px}
+.sheet .hd{align-items:flex-start;flex-wrap:nowrap}.sheet .hd h3{flex:none;margin:0}#scoresheet .sb td{vertical-align:top}
 @media print{
  body,.alt,.box{background:#fff!important;color:#000;font-size:12.5px}
  nav,.tool,footer{display:none!important}
@@ -128,7 +135,7 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
 }
 @page{size:A4;margin:12mm}
 @page land{size:A4 landscape;margin:10mm}
-@media print{#scoresheet{page:land}#scoresheet table.sb{table-layout:fixed;width:100%}#scoresheet .sb th{font-size:15px;text-align:center;height:14mm}#scoresheet .sb td{height:19.5mm;font-size:16px}#scoresheet .sb td:first-child{font:400 18px "Lilita One",sans-serif;color:#a3151f}}
+@media print{#scoresheet{page:land}#scoresheet table.sb{table-layout:fixed;width:100%}#scoresheet .sb th{font-size:15px;text-align:center;height:14mm}#scoresheet .sb td{height:17.5mm;font-size:16px}#scoresheet .sb td:first-child{font:400 18px "Lilita One",sans-serif;color:#a3151f}}
 </style>
 </head>
 <body class="hide">
@@ -137,8 +144,8 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
  <div class="wrap">
   <div>
    <h1>The Christmas Cup</h1>
-   <p>A pre-dinner quiz for pairs that works from the sofa, at the table or with a drink in hand. Six rounds, including dingbats, a young versus old round and a lot of bad humming.</p>
-   <div class="facts"><span>13 to 15 players</span><span>Pairs, no family together</span><span>About 60 minutes</span><span>Just pens, paper and phones</span></div>
+   <p>A ready-to-run Christmas party quiz for teams of two. Two picture rounds to do over drinks, then quiz rounds on everyone's phones, a drawing race and a lot of bad humming.</p>
+   <div class="facts"><span>8 to 16 players</span><span>Teams of two</span><span>About an hour</span><span>Phones, pens and 2 printed sheets</span></div>
   </div>
   <svg viewBox="0 0 400 340" role="img" aria-label="A gold trophy cup with holly leaves and a bauble">
    <ellipse cx="200" cy="322" rx="130" ry="12" fill="rgba(0,0,0,.25)"/>
@@ -173,29 +180,30 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
 </header>
 
 <nav aria-label="Sections">
- <a href="#order">Running order</a><a href="#draw">Draw pairs</a><a href="#r1">R1 Trivia</a><a href="#r2">R2 Emoji</a><a href="#dingbats">R3 Dingbats</a><a href="#r3">R4 Young vs Old</a><a href="#r4">R5 Draw race</a><a href="#r5">R6 Hum</a><a href="#sheets">Print sheets</a>
+ <a href="#order">How to use</a><a href="#dingbats">R1 Dingbats</a><a href="#r2">R2 Emoji</a><a href="#r1">R3 Trivia</a><a href="#r3">R4 Young vs Old</a><a href="#r4">R5 Draw race</a><a href="#r5">R6 Hum</a>
  <button class="tog" id="tog" type="button" aria-pressed="false">Show answers</button>
 </nav>
 
 <section class="band" id="order">
  <div class="wrap">
-  <h2>Running order</h2>
-  <div class="box" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-   <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt="QR code for the players' page" style="width:170px;background:#fff;border-radius:8px">
-   <div style="flex:1 1 260px"><h3>Players' page</h3><p>One phone per pair scans this at the start. It shows every round's questions and the drawing race. Each round stays locked until you read out its start word, so everyone plays the same round at the same time. After a written round, read out its answer word to show the answers for marking.</p><p class="note"><a href="https://philoutram.github.io/xmas-cup/">https://philoutram.github.io/xmas-cup/</a></p></div>
+  <h2>How to use this kit</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>1. Print two things</h3>
+    <p><strong>Player sheets</strong> (2 pages): one copy per team. <strong>Score sheet</strong> (1 page, landscape): one copy for you.</p>
+    <p class="pl"><a class="btn" href="https://philoutram.github.io/xmas-cup/print/christmas-cup-player-sheets.pdf">Player sheets (PDF)</a><a class="btn g" href="https://philoutram.github.io/xmas-cup/print/christmas-cup-score-sheet.pdf">Score sheet (PDF)</a><a class="btn" style="background:#6b4a4d" href="https://philoutram.github.io/xmas-cup/print/christmas-cup-host-pack.pdf">Host pack with answers (PDF)</a></p>
+   </div>
+   <div class="box" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt="QR code for the players' page" style="width:150px;background:#fff;border-radius:8px">
+    <div style="flex:1 1 200px"><h3>2. Players scan this</h3><p>One phone per team. It's also printed small in the corner of every sheet.</p><p class="note"><a href="https://philoutram.github.io/xmas-cup/">https://philoutram.github.io/xmas-cup/</a></p></div>
+   </div>
   </div>
-  <p class="note">Each pair gets one answer sheet, one dingbats sheet and a pen. Answers are hidden on this page until you tap Show answers, so you can show the screen around safely.</p>
   <div class="steps">
-   <div class="step"><b class="t">5 min</b><div><h3>Draw the pairs</h3><p>Use the <a href="#draw">pair draw</a> on your phone, or the line-up method with the name cards. Each pair takes its festive name (Mince &amp; Pie, Holly &amp; Ivy…) as its team name. With an odd number, the host is quizmaster or the spare person joins a pair they aren't related to as a trio.</p></div></div>
-   <div class="step"><b class="t">1 min</b><div><h3>Hand out sheets and explain the Golden Bauble</h3><p>Each pair may tick the Golden Bauble on <strong>one</strong> of Rounds 1 to 4, before that round is marked, to double its score there.</p></div></div>
-   <div class="step"><b class="t">12 min</b><div><h3>Round 1: Christmas crackers</h3><p>16 quirky multiple-choice questions plus one bonus. Read each one and its four options twice. Pairs circle A, B, C or D. One point each. Swap sheets with the next pair to mark.</p></div></div>
-   <div class="step"><b class="t">5 min</b><div><h3>Round 2: Emoji Christmas</h3><p>15 emoji clues in three sets: Christmas phrases, songs and films, and carols. Printed on the answer sheet. Give pairs five minutes while you add up Round 1. One point each.</p></div></div>
-   <div class="step"><b class="t">8 min</b><div><h3>Round 3: Dingbats</h3><p>Hand out the dingbats sheet. 14 picture puzzles, one point each. Give pairs about eight minutes, then swap sheets to mark.</p></div></div>
-   <div class="step"><b class="t">10 min</b><div><h3>Round 4: Young vs Old</h3><p>16 multiple-choice questions on the answer sheet: eight on teen life, eight on the grown-ups' world of old. Mixed pairs pool their knowledge. One point each.</p></div></div>
-   <div class="step"><b class="t">8 min</b><div><h3>Round 5: Draw It! The drawing race</h3><p>Every pair races through the same 10 things on the players' page, in a different order on each phone, swapping drawer after each one. Tap pairs on the race controller as they finish: 8 points for 1st, then 6, then 4, and 2 for everyone else who finishes. The printed race cards are a backup if a phone dies.</p></div></div>
-   <div class="step opt"><b class="t">15–20 min</b><div><h3>Optional: phone treasure hunt</h3><p>If the treasure hunt is ready, play it here in the same pairs. Suggest 1 point per clue solved, plus 3 for the first pair home. Skip it and nothing else changes.</p></div></div>
-   <div class="step"><b class="t">10 min</b><div><h3>Round 6: Hum That Song</h3><p>Each player in turn hums a song drawn on your phone. First pair to shout the title wins a point, and the hummer's pair also gets a point if it's guessed in 20 seconds.</p></div></div>
-   <div class="step"><b class="t">5 min</b><div><h3>Final scores and the crown</h3><p>Add up on the scoreboard. Tie? Use the tiebreaker: closest guess wins. Announce the winners of the Christmas Cup at the table.</p></div></div>
+   <div class="step"><b class="t">Over drinks</b><div><h3>Teams and the picture rounds</h3><p>Let people pair themselves up into teams of two and write a team name on their sheets. They do <strong>Round 1: Dingbats</strong> and <strong>Round 2: Emoji</strong> on paper in their own time while they chat.</p></div></div>
+   <div class="step"><b class="t">Golden Bauble</b><div><h3>One joker per team</h3><p>Each team ticks the Golden Bauble on one of Rounds 1 to 4 before it's marked. That round's score is doubled.</p></div></div>
+   <div class="step"><b class="t">At the table</b><div><h3>Quiz rounds on phones</h3><p>Every round on the players' page is locked. Read out a round's <strong>start word</strong> to open <strong>Round 3: Trivia</strong> and <strong>Round 4: Young vs Old</strong>. Teams circle answers on their sheet. Then read out the round's <strong>answer word</strong> so teams can swap sheets and mark. Tap Show answers to see all the words below.</p></div></div>
+   <div class="step"><b class="t">Games</b><div><h3>Drawing race and Hum That Song</h3><p>Run <a href="#r4">Round 5</a> with the race controller and <a href="#r5">Round 6</a> with the song picker and 20-second timer on this page.</p></div></div>
+   <div class="step"><b class="t">The end</b><div><h3>Add up and crown the winners</h3><p>Fill in the score sheet, add any Golden Bauble bonus and use the tiebreaker if needed.</p></div></div>
   </div>
   <div class="box" style="margin-top:16px">
    <h3>Tiebreakers</h3>
@@ -203,64 +211,43 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
    <p>2. In what year was Wham!'s Last Christmas released? <span class="ans">1984</span></p>
   </div>
  </div>
-</section>
-
-<section class="band alt" id="draw">
- <div class="wrap grid2">
-  <div class="box tool">
-   <h2>Draw the pairs</h2>
-   <p>Type one household per line, names separated by commas. Put a <strong>*</strong> after each grown-up's name to spread the grown-ups across pairs. Ask people on the night who they came with.</p>
-   <label for="fam" class="note">Households (example: Sam*, Jo*, Kit, Ollie)</label>
-   <textarea id="fam" placeholder="Sam*, Jo*, Kit, Ollie&#10;Ruth*, Mia, Leo&#10;…"></textarea>
-   <button class="btn" id="go" type="button">Draw pairs</button>
-   <button class="btn g" id="again" type="button">Draw again</button>
-   <ul class="pairs" id="out"></ul>
-  </div>
-  <div class="box">
-   <h2>No-phone method</h2>
-   <ol>
-    <li>Ask everyone to stand in one line, with each household standing together. Put the biggest household at one end.</li>
-    <li>Count the line and split it in half at the middle.</li>
-    <li>Hand the first half the first-word cards in order (Mince, Holly, Pigs…) and the second half the matching second-word cards in the same order (Pie, Ivy, Blankets…).</li>
-    <li>Find your other half. Person 1 pairs with the first person of the second half, and so on.</li>
-   </ol>
-   <p class="note">This always works as long as no household is more than half the room. If a grown-up ends up with a grown-up, let two pairs swap.</p>
-  </div>
  </div>
 </section>
 
-<section class="band" id="r1">
- <div class="wrap">
-  <h2>Round 1: Christmas crackers</h2>
-  <p><strong>Start word to open the round:</strong> <span class="ans" style="font-size:20px">HOLLY</span> · <strong>Answer word to show answers:</strong> <span class="ans" style="font-size:20px">TINSEL</span></p>
-  <p class="note">16 questions plus a bonus on question 9, one point each. Answers underlined when shown.</p>
-  <ol class="q" id="mcq"></ol>
- </div>
-</section>
 
-<section class="band alt" id="r2">
- <div class="wrap">
-  <h2>Round 2: Emoji Christmas</h2>
-  <p><strong>Start word to open the round:</strong> <span class="ans" style="font-size:20px">ROBIN</span> · <strong>Answer word to show answers:</strong> <span class="ans" style="font-size:20px">SNOWMAN</span></p>
-  <p class="note">These are printed on each answer sheet. Accept any sensible version of the title.</p>
-  <div class="em" id="emo"></div>
- </div>
-</section>
 
-<section class="band" id="dingbats">
+<section class="band alt" id="dingbats">
  <div class="wrap">
-  <h2>Round 3: Dingbats</h2>
+  <h2>Round 1: Dingbats</h2>
   <p><strong>Start word to open the round:</strong> <span class="ans" style="font-size:20px">PUDDING</span> · <strong>Answer word to show answers:</strong> <span class="ans" style="font-size:20px">SPROUT</span></p>
-  <p class="note">14 puzzles, one point each, on their own sheet. Roughly easiest first.</p>
+  <p class="note">14 puzzles on page 1 of the player sheets, one point each. Roughly easiest first.</p>
   <div class="dg" id="ding"></div>
  </div>
 </section>
 
-<section class="band alt" id="r3">
+<section class="band" id="r2">
+ <div class="wrap">
+  <h2>Round 2: Emoji Christmas</h2>
+  <p><strong>Start word to open the round:</strong> <span class="ans" style="font-size:20px">ROBIN</span> · <strong>Answer word to show answers:</strong> <span class="ans" style="font-size:20px">SNOWMAN</span></p>
+  <p class="note">Printed on page 2 of the player sheets. Accept any sensible version of the title.</p>
+  <div class="em" id="emo"></div>
+ </div>
+</section>
+
+<section class="band alt" id="r1">
+ <div class="wrap">
+  <h2>Round 3: Christmas crackers trivia</h2>
+  <p><strong>Start word to open the round:</strong> <span class="ans" style="font-size:20px">HOLLY</span> · <strong>Answer word to show answers:</strong> <span class="ans" style="font-size:20px">TINSEL</span></p>
+  <p class="note">14 questions plus a bonus on question 8, one point each. Answers underlined when shown.</p>
+  <ol class="q" id="mcq"></ol>
+ </div>
+</section>
+
+<section class="band" id="r3">
  <div class="wrap">
   <h2>Round 4: Young vs Old</h2>
   <p><strong>Start word to open the round:</strong> <span class="ans" style="font-size:20px">STOCKING</span> · <strong>Answer word to show answers:</strong> <span class="ans" style="font-size:20px">CRACKER</span></p>
-  <p>Every pair answers all 16 on their answer sheet. The first eight are about teen life, the second eight about the grown-ups' world of old, so everyone knows which era to think in. Mixed pairs should help each other out. One point each.</p>
+  <p>Every team answers all 16 on their phone and circles answers on their sheet. The first eight are about teen life, the second eight about the grown-ups' world of old, so everyone knows which era to think in. Mixed teams should help each other out. One point each.</p>
   <div class="gen">
    <div><h3>Teen life</h3><ol class="q" id="gA"></ol></div>
    <div><h3>Grown-ups' world</h3><ol class="q" id="gK" start="9"></ol></div>
@@ -277,19 +264,19 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
     <div class="tally" style="margin:0 0 12px"><div><span>Race clock</span><strong id="rclk">0:00</strong></div></div>
     <button class="btn" id="rgo" type="button" style="background:#1f6b45">Go!</button>
     <button class="btn" id="rreset" type="button" style="background:#6b4a4d">Reset</button>
-    <p class="note" style="margin:12px 0 6px">Tap each pair the moment they shout "Christmas Cup!"</p>
+    <p class="note" style="margin:12px 0 6px">Tap each team the moment they shout "Christmas Cup!"</p>
     <div class="hbar" id="rpairs" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
     <ol class="pairs" id="rres"></ol>
    </div>
    <div>
     <h3>How it works</h3>
     <ol>
-     <li>Each pair opens Round 5 on the players' page (or uses a printed race card as backup), plus scrap paper and a pen. Every phone shows the same 10 things in a different order, so listening in on the next pair doesn't help.</li>
+     <li>Each team opens Round 5 on the players' page and grabs scrap paper and a pen. Every phone shows the same 10 things in a different order, so listening in on the next team doesn't help.</li>
      <li>Shout "Go!" and tap Go here; pairs tap Go on their phones. The drawer sees item 1 and draws it: no letters, numbers or talking.</li>
      <li>Once their partner guesses it, they tap Got it and swap drawer. Keep swapping until all 10 are done.</li>
-     <li>The first pair to finish all 10 shouts "Christmas Cup!". Tap their name and the page records the finishing order and points.</li>
+     <li>The first team to finish all 10 shouts "Christmas Cup!". Tap their name and the page records the finishing order and points.</li>
     </ol>
-    <p><strong>Scoring:</strong> 1st place 8 points, 2nd 6, 3rd 4, and every other pair that finishes gets 2.</p>
+    <p><strong>Scoring:</strong> 1st place 8 points, 2nd 6, 3rd 4, and every other team that finishes gets 2.</p>
    </div>
   </div>
  </div>
@@ -306,7 +293,7 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
    </div>
    <div>
     <h3>Rules</h3>
-    <p>Go round the room so everyone hums once. No words, no "la la", no actions. 20 seconds. The hummer's own partner can't guess. Tap Start when they begin: the last five seconds tick, and time running out gets a sad trombone. Tap Guessed it! for a fanfare. First other pair to shout the title gets 1 point, and the hummer's pair gets 1 point if anyone gets it in time. Too hard? Hummer can draw again once.</p>
+    <p>Go round the room so everyone hums once. No words, no "la la", no actions. 20 seconds. The hummer's own partner can't guess. Tap Start when they begin: the last five seconds tick, and time running out gets a sad trombone. Tap Guessed it! for a fanfare. First other team to shout the title gets 1 point, and the hummer's team gets 1 point if anyone gets it in time. Too hard? Hummer can draw again once.</p>
    </div>
   </div>
   <h3 style="margin-top:20px">All the songs (for printing or picking by hand)</h3>
@@ -316,53 +303,31 @@ html.pdf-sheets body>*:not(#sheets){display:none!important}
 
 <section class="band alt" id="sheets">
  <div class="wrap">
-  <h2>Print sheets</h2>
-  <p>Print one answer sheet and one dingbats sheet per pair, plus one scoreboard, one players' QR poster, one set of backup drawing race cards and one set of name cards. Print-ready PDFs of these come with this kit.</p>
-
-  <div class="sheet" id="answersheet">
-   <div class="hd"><h3>The Christmas Cup · answer sheet</h3><div style="display:flex;gap:8px;align-items:flex-end;flex:1 1 260px">Pair name <span class="line"></span></div></div>
-   <p><strong>Round 1: Christmas crackers.</strong> Circle one letter. <span class="bauble"><i></i> Golden Bauble</span></p>
-   <div class="mc" id="mcs"></div>
-   <p style="display:flex;gap:8px;align-items:flex-end;margin:10px 0 0"><strong id="bon">Bonus:</strong> <span class="line"></span></p>
-   <p style="margin-top:16px"><strong>Round 2: Emoji Christmas.</strong> <span class="bauble"><i></i> Golden Bauble</span></p>
-   <div class="er" id="ems"></div>
-   <p style="margin-top:16px"><strong>Round 4: Young vs Old.</strong> Circle one letter. <span class="bauble"><i></i> Golden Bauble</span></p>
-   <p style="margin:4px 0"><em>Teen life</em></p><div class="mc" id="r3a"></div>
-   <p style="margin:8px 0 4px"><em>Grown-ups' world</em></p><div class="mc" id="r3b"></div>
-   <p style="margin-top:16px;display:flex;gap:8px;align-items:flex-end"><strong>Tiebreaker:</strong> EastEnders, Christmas 1986, millions watching <span class="line"></span></p>
-  </div>
-
   <div class="sheet" id="dingsheet">
-   <div class="hd"><h3>The Christmas Cup · Round 3: dingbats</h3><div style="display:flex;gap:8px;align-items:flex-end;flex:1 1 260px">Pair name <span class="line"></span></div></div>
-   <p>Round 3. One point each. <span class="bauble"><i></i> Golden Bauble</span></p>
+   <div class="hd"><h3>The Christmas Cup · Round 1: Dingbats</h3><div style="display:flex;gap:8px;align-items:flex-end;flex:1 1 260px">Team name <span class="line"></span></div><img class="sqr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt=""></div>
+   <p>One point each. <span class="bauble"><i></i> Golden Bauble</span></p>
    <div class="dg" id="dings"></div>
   </div>
 
+  <div class="sheet" id="answersheet">
+   <div class="hd"><h3>The Christmas Cup · answer sheet</h3><div style="display:flex;gap:8px;align-items:flex-end;flex:1 1 260px">Team name <span class="line"></span></div><img class="sqr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt=""></div>
+   <p><strong>Round 2: Emoji Christmas.</strong> <span class="bauble"><i></i> Golden Bauble</span></p>
+   <div class="er" id="ems"></div>
+   <p style="margin-top:14px"><strong>Round 3: Christmas crackers trivia.</strong> On your phone. Circle one letter. <span class="bauble"><i></i> Golden Bauble</span></p>
+   <div class="mc" id="mcs"></div>
+   <p style="display:flex;gap:8px;align-items:flex-end;margin:10px 0 0"><strong id="bon">Bonus:</strong> <span class="line"></span></p>
+   <p style="margin-top:14px"><strong>Round 4: Young vs Old.</strong> On your phone. Circle one letter. <span class="bauble"><i></i> Golden Bauble</span></p>
+   <p style="margin:4px 0"><em>Teen life</em></p><div class="mc" id="r3a"></div>
+   <p style="margin:8px 0 4px"><em>Grown-ups' world</em></p><div class="mc" id="r3b"></div>
+   <p style="margin-top:14px;display:flex;gap:8px;align-items:flex-end"><strong>Tiebreaker:</strong> EastEnders, Christmas 1986, millions watching <span class="line"></span></p>
+  </div>
+
   <div class="sheet" id="scoresheet">
-   <div class="hd"><h3>The Christmas Cup · scoreboard</h3></div>
+   <div class="hd"><h3>The Christmas Cup · score sheet</h3><img class="sqr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt=""></div>
    <div class="scroll"><table class="sb">
-    <thead><tr><th>Pair</th><th>R1 /17</th><th>R2 /15</th><th>R3 Dingbats /14</th><th>R4 /16</th><th>R5 Draw</th><th>Hunt</th><th>R6 Hum</th><th>Bauble bonus</th><th>Total</th></tr></thead>
+    <thead><tr><th>Team</th><th>R1 Dingbats /14</th><th>R2 Emoji /15</th><th>R3 Trivia /15</th><th>R4 Young vs Old /16</th><th>R5 Draw race</th><th>R6 Hum</th><th>Golden Bauble bonus</th><th>Total</th></tr></thead>
     <tbody id="sbody"></tbody>
    </table></div>
-
-  </div>
-
-  <div class="sheet" id="qrsheet" style="text-align:center">
-   <div class="hd"><h3>The Christmas Cup · players' page</h3></div>
-   <p style="font:400 38px 'Lilita One',sans-serif;color:#a3151f;margin:30px 0 10px">Scan to play</p>
-   <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQAAAABWN2yYAAACWklEQVR4nO2bXW4jIRCEq1Z5Z27g+x/LN4AT9D403eBxpGR/sE1caOSMCZ88LZUYqhto+PPWfv0FBIgSJUqUKFGivkE1ZuvdjQB4gCSP+wGbxCVqN8q8VaCRB/xCI4qdBzzpCUX9aOqj/20HAANQjH7TOD7nAY9+QlHvQH3cd1kjSk1BcsjvH39LlKhvU40ArIIkivVr0W+JEnWiipmZ36AYyb5WJF2ZY8CznlDUG1DdDB9AIxrdj1jt182AJz2hqB9N8dN6imdnfHGIUs//Vj1F1AqqcVyAz4f+Xkax7ASg+VDUQiqcCC+huqkzPQsP2FV5bFErqClBXcwqzCxtshsT78mFoplZff24RO1FIUV4fw8gFZgSlQ5FLaBOBbsuvDlLk9PgpNXXj0vUrlTOhL5K5NElipDidLNTXKJ2oEZdj26No6BsjQawVACMTE54mNePS9SGVHhkXszM0h1nG5WUbqI3iUvUNlS8fKOOPJnisSaE1oeiHkLZlXZlJmr6ZOgJ7XQxUe/bKC5Rm1Ax9dVwyt5ZESkapFVJlWo+FPW/qWGKMb2Ox8vaWxlbcaRDUQuoW+3Vm/xhZnLGSJMORa2gJnVNCe1RyxvvYtX1RK2jJhuSX+cFYZjo29rf68clakvqXN2LQ6PdI5+PBmwTl6jNqBZnkyOnfaNJksfcs09cojalps028x4bYEh0y7hE7UXFxmxeDOin6T2tzYvO0YtaRMU+hylVSK/xNaIYx/bsCt8L8egnFPUO1J1fnra8jqKzmfyyqJXU5+f1vmg6rydKlChRokQtoX4DqZH4KrD4HlQAAAAASUVORK5CYII=" alt="QR code for the players' page" style="width:320px">
-   <p>One phone per pair. Questions for every round, the drawing race, and answers once the host gives the code word.</p>
-  </div>
-
-  <div class="sheet" id="racesheet">
-   <div class="hd"><h3>Round 5: drawing race cards · cut out, fold, one per pair</h3></div>
-   <p>Cover the list with a sheet of paper and slide it down one item at a time. Swap drawer after every item.</p>
-   <div class="rcs"><div class="rc"><h4>Mince &amp; Pie</h4><ol><li>Christmas pudding</li><li>Mistletoe</li><li>Gingerbread man</li><li>Sleigh</li><li>Penguin</li><li>Reindeer</li><li>Snowman</li><li>Grandad asleep after dinner</li><li>Snow globe</li><li>Santa stuck in the chimney</li></ol></div><div class="rc"><h4>Holly &amp; Ivy</h4><ol><li>Grandad asleep after dinner</li><li>Reindeer</li><li>Christmas pudding</li><li>Santa stuck in the chimney</li><li>Gingerbread man</li><li>Sleigh</li><li>Snowman</li><li>Snow globe</li><li>Penguin</li><li>Mistletoe</li></ol></div><div class="rc"><h4>Pigs &amp; Blankets</h4><ol><li>Gingerbread man</li><li>Santa stuck in the chimney</li><li>Mistletoe</li><li>Grandad asleep after dinner</li><li>Snow globe</li><li>Penguin</li><li>Sleigh</li><li>Reindeer</li><li>Christmas pudding</li><li>Snowman</li></ol></div><div class="rc"><h4>Brussels &amp; Sprouts</h4><ol><li>Penguin</li><li>Snow globe</li><li>Snowman</li><li>Gingerbread man</li><li>Santa stuck in the chimney</li><li>Christmas pudding</li><li>Mistletoe</li><li>Sleigh</li><li>Grandad asleep after dinner</li><li>Reindeer</li></ol></div><div class="rc"><h4>Turkey &amp; Stuffing</h4><ol><li>Reindeer</li><li>Penguin</li><li>Snow globe</li><li>Mistletoe</li><li>Snowman</li><li>Sleigh</li><li>Santa stuck in the chimney</li><li>Grandad asleep after dinner</li><li>Christmas pudding</li><li>Gingerbread man</li></ol></div><div class="rc"><h4>Pudding &amp; Custard</h4><ol><li>Santa stuck in the chimney</li><li>Sleigh</li><li>Reindeer</li><li>Penguin</li><li>Snow globe</li><li>Gingerbread man</li><li>Snowman</li><li>Mistletoe</li><li>Grandad asleep after dinner</li><li>Christmas pudding</li></ol></div><div class="rc"><h4>Sleigh &amp; Bells</h4><ol><li>Sleigh</li><li>Christmas pudding</li><li>Santa stuck in the chimney</li><li>Reindeer</li><li>Penguin</li><li>Mistletoe</li><li>Gingerbread man</li><li>Grandad asleep after dinner</li><li>Snow globe</li><li>Snowman</li></ol></div><div class="rc"><h4>Snow &amp; Man</h4><ol><li>Mistletoe</li><li>Snowman</li><li>Penguin</li><li>Christmas pudding</li><li>Sleigh</li><li>Snow globe</li><li>Santa stuck in the chimney</li><li>Gingerbread man</li><li>Reindeer</li><li>Grandad asleep after dinner</li></ol></div></div>
-  </div>
-
-  <div class="sheet" id="cardsheet">
-   <div class="hd"><h3>Pair name cards · cut along the lines</h3></div>
-   <div class="cards" id="cards"></div>
   </div>
  </div>
 </section>
@@ -375,18 +340,16 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const MC=[
- ["The first commercial Christmas card was sent in Britain in which year?",["1643","1743","1843","1943"],2],
  ["What did Oliver Cromwell's Puritan Parliament do to Christmas in the 1640s?",["Banned it","Moved it to June","Taxed mince pies","Made it last three weeks"],0],
  ["On the eighth day of Christmas, my true love gave to me eight…",["Lords a-leaping","Maids a-milking","Ladies dancing","Pipers piping"],1],
  ["In Japan, millions of families have Christmas dinner from which restaurant?",["Wagamama","Pizza Express","The Ivy","KFC"],3],
  ["On Christmas Eve, many Norwegians hide what, so that witches can't steal them?",["Shoes","Brooms","Spoons","Car keys"],1],
+ ["In Home Alone, where are the McCallisters flying to when they forget Kevin?",["Paris","Rome","New York","Florida"],0],
  ["Count each different gift in The Twelve Days of Christmas once: 1 partridge, 2 turtle doves and so on up to 12 drummers. How many gifts is that?",["66","78","100","144"],1],
- ["Iceland's giant Yule Cat is said to eat anyone who hasn't got what for Christmas?",["New clothes","A book","Chocolate","A hug"],0],
  ["In Catalonia, children feed a log called the Caga Tió for weeks, then whack it with sticks until it…",["Sings carols","Catches fire","Poos out presents","Turns into a reindeer"],2],
  ["Before red took over, what colour robe did Father Christmas often wear in Victorian pictures?",["Green","Purple","Yellow","Black"],0,["Bonus point: which drink's 1930s adverts made the red-suited Santa famous?","Coca-Cola"]],
  ["What did mince pies originally have in them?",["Fish","Cheese","Nothing at all","Meat"],3],
  ["Why do Brussels sprouts taste less bitter than they did 40 years ago?",["Climate change","We boil them less","Scientists bred the bitterness out","They're picked younger"],2],
- ["In Home Alone, where are the McCallisters flying to when they forget Kevin?",["Paris","Rome","New York","Florida"],0],
  ["In Elf, what does Buddy pour on his spaghetti?",["Ketchup","Custard","Maple syrup","Gravy"],2],
  ["Every year since 1947, Oslo has sent a Christmas tree to which London spot?",["Buckingham Palace","Trafalgar Square","Covent Garden","Hyde Park"],1],
  ["How many points does a snowflake almost always have?",["4","5","6","8"],2],
@@ -399,7 +362,7 @@ $('mcs').innerHTML=MC.map((_,n)=>`<span>${n+1}${[...L].map(l=>`<i>${l}</i>`).joi
 
 const EM=[
  ["Christmas phrases",[["🔥🍫","Hot chocolate"],["❄️🙍‍♂️","Snowman"],["🫚🍞🏠","Gingerbread house"],["🍒🍊🍰","Fruitcake"],["🦌🔴👃🦌","Rudolph the Red-Nosed Reindeer"]]],
- ["Christmas songs and films",[["🎸🔄🎄","Rockin' Around the Christmas Tree"],["🐻‍❄️🚂","The Polar Express"],["🚗🏠➡️🎄","Driving Home for Christmas"],["😴❄️🎄","(I'm Dreaming of a) White Christmas"]]],
+ ["Christmas songs and films",[["🎸🔄🎄","Rockin' Around the Christmas Tree"],["🐻‍❄️🚂","The Polar Express"],["🚗🏠➡️🎄","Driving Home for Christmas"],["😴💭🤍🎄","(I'm Dreaming of a) White Christmas"]]],
  ["Christmas carols",[["🤫🌃","Silent Night"],["1️⃣🚫🅻","The First Noel"],["👁️🪚🚢🚢🚢","I Saw Three Ships"],["📅📅📅📅📅📅📅📅📅📅📅📅🎄","The Twelve Days of Christmas"],["🤴🤴🤴","We Three Kings"],["🥁👦","The Little Drummer Boy"]]]
 ];
 {let k=0;
@@ -414,7 +377,7 @@ const DB=[
 [`<div style="display:flex;align-items:center;gap:8px;line-height:1"><div>Y<br>Y<br>Y</div><div>MEN</div></div>`,"Three wise men (three Ys)"],
  [`<span style="font-size:16px;letter-spacing:2px">ABCDEFGHIJK<br>MNOPQRSTUVWXYZ</span>`,"Noel (no L)"],
  [`CHRISTMAS<br>2025`,"Last Christmas"],
-[`<svg viewBox="0 0 220 80" width="190" style="display:block"><path d="M50 22 L12 6 L22 40 L12 74 L50 58 Z M170 22 L208 6 L198 40 L208 74 L170 58 Z" fill="#fff" stroke="#d22" stroke-width="2"/><rect x="50" y="20" width="120" height="40" rx="4" fill="#fff" stroke="#d22" stroke-width="2"/><text x="110" y="48" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="20" fill="#2a1215">CASHEW</text></svg>`,"Nutcracker (a nut in a cracker)"],
+[`<svg viewBox="0 0 240 90" width="200" style="display:block"><g fill="#fff" stroke="#d22" stroke-width="2" stroke-linejoin="round"><path d="M62 28 L44 36 L44 54 L62 62 Z"/><path d="M44 36 L12 14 L18 22 L8 28 L16 36 L6 45 L16 54 L8 62 L18 68 L12 76 L44 54 Z"/><path d="M178 28 L196 36 L196 54 L178 62 Z"/><path d="M196 36 L228 14 L222 22 L232 28 L224 36 L234 45 L224 54 L232 62 L222 68 L228 76 L196 54 Z"/><rect x="62" y="24" width="116" height="42" rx="5"/></g><text x="120" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="20" fill="#2a1215">CASHEW</text></svg>`,"Nutcracker (a nut in a cracker)"],
  [`MAN<span style="font-size:.5em">AWAY</span>GER`,"Away in a manger"],
  [`<span style="color:#fff;-webkit-text-stroke:1.5px #999;font-size:30px">CHRISTMAS</span>`,"White Christmas"],
 [`<svg viewBox="0 0 160 160" width="130" style="display:block"><defs><path id="ring" d="M80 80 m-58 0 a58 58 0 1 1 116 0 a58 58 0 1 1 -116 0"/></defs><text font-family="Nunito,sans-serif" font-weight="800" font-size="16.5" fill="#2a1215"><textPath href="#ring" textLength="356" lengthAdjust="spacing">SNOW SNOW SNOW SNOW SNOW SNOW SNOW</textPath></text></svg>`,"Snowball (accept snow globe)"],
@@ -460,9 +423,8 @@ const SONGS=[
 ];
 $('songs').innerHTML=SONGS.map(([t,d])=>`<li>${t} <span class="note">· ${d}</span></li>`).join('');
 
-const NAMES=[["Mince","Pie"],["Holly","Ivy"],["Pigs","Blankets"],["Brussels","Sprouts"],["Turkey","Stuffing"],["Pudding","Custard"],["Sleigh","Bells"],["Snow","Man"]];
-$('cards').innerHTML=NAMES.map(([a])=>`<div>${a}</div>`).join('')+NAMES.map(([,b])=>`<div>${b}</div>`).join('');
-$('sbody').innerHTML=NAMES.map(([a,b])=>`<tr><td>${a} &amp; ${b}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
+const NAMES=Array.from({length:8},(_,i)=>"Team "+(i+1));
+$('sbody').innerHTML=NAMES.map((_,i)=>`<tr><td><span class="tn">Team ${i+1}</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
 
 let st={};try{st=JSON.parse(localStorage.getItem('xcup')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('xcup',JSON.stringify(st))}catch(e){}};
@@ -474,28 +436,7 @@ tog.addEventListener('click',()=>{st.ans=!st.ans;setAns(st.ans);save()});
 
 
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const draw=()=>{
- const people=[];
- $('fam').value.split('\n').forEach((line,f)=>line.split(',').forEach(n=>{n=n.trim();if(n)people.push({n:n.replace(/\*$/,'').trim(),ad:/\*$/.test(n),f})}));
- const out=$('out');
- if(people.length<2){out.innerHTML='<li>Add at least two names first.</li>';return}
- const big=Math.max(...[...new Set(people.map(p=>p.f))].map(f=>people.filter(p=>p.f===f).length));
- let best=null;
- for(let t=0;t<20000&&!best;t++){
-  const s=shuf(people),pr=[];
-  for(let i=0;i+1<s.length;i+=2)pr.push([s[i],s[i+1]]);
-  if(pr.some(([x,y])=>x.f===y.f))continue;
-  if(t<15000&&pr.some(([x,y])=>x.ad&&y.ad))continue;
-  if(s.length%2){const sp=s[s.length-1],ok=pr.filter(p=>p.every(q=>q.f!==sp.f));if(!ok.length)continue;ok[Math.floor(Math.random()*ok.length)].push(sp)}
-  best=pr;
- }
- if(!best){out.innerHTML=`<li>Can't avoid family pairs: one household has ${big} of the ${people.length} people. Allow one family pair or move someone.</li>`;return}
- const nm=shuf(NAMES);
- out.innerHTML=best.map((p,i)=>`<li><b>${nm[i]?nm[i].join(' &amp; '):'Team '+(i+1)}</b>${p.map(q=>esc(q.n)).join(' + ')}</li>`).join('');
- try{localStorage.setItem('xcup-pairs',out.innerHTML)}catch(e){}
-};
-$('go').addEventListener('click',draw);$('again').addEventListener('click',draw);
-try{const p=localStorage.getItem('xcup-pairs');if(p)$('out').innerHTML=p}catch(e){}
+
 
 let bag=[];
 const song=$('song');
@@ -527,7 +468,7 @@ $('next').addEventListener('click',()=>{
 
 
 {
- const PN=NAMES.map(([a,b])=>a+' & '+b),pts=[8,6,4];
+ const PN=NAMES,pts=[8,6,4];
  let t0=0,tk=null,fin=[];
  const fmt=ms=>{const x=Math.floor(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
  const draw=()=>{$('rpairs').innerHTML=PN.map((n,i)=>`<button class="btn" type="button" data-i="${i}" ${fin.some(f=>f.i===i)?'disabled style="opacity:.35"':''}>${esc(n)}</button>`).join('');

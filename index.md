@@ -25,8 +25,6 @@ layout: default
 - <img class="app-icon" src="assets/icons/back-reset.png" alt=""> [Back Reset](back-reset)
 
 ## Games
-- <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup](xmas-cup/)
-- <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup - host](xmas-cup/host/)
 - <img class="app-icon" src="assets/icons/family-games.svg" alt=""> [Family Games](https://family-games-drab.vercel.app/)
 - <img class="app-icon" src="assets/icons/game-rules.svg" alt=""> [Family Game Rules](game-rules)
 - <img class="app-icon" src="assets/icons/hunters.svg" alt=""> [Hunters](https://hunters-sigma.vercel.app/) - work in progress
@@ -39,6 +37,10 @@ layout: default
 - <img class="app-icon" src="assets/icons/mech-attack.png" alt=""> [Mech Attack](mech-attack)
 - <img class="app-icon" src="assets/icons/myths-of-time.png" alt=""> [Myths of Time](myths-of-time)
 - [Hex Tribes](hex-tribes)
+
+## Party Games
+- <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup - host and printables](xmas-cup/host/)
+- <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup - players](xmas-cup/)
 
 ## Tutorials
 - <img class="app-icon" src="assets/icons/vibe-tutorial.png" alt=""> [Vibe Coding instructions - web](vibe-coding-tutorial)
@@ -61,4 +63,4 @@ layout: default
 - <img class="app-icon" src="assets/icons/dartmoor-tour.svg" alt=""> [Dartmoor Photography Tour](dartmoor-photo-tour/)
 
 
-v1.15
+v1.16
