@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Champagny Christmas Carols 2026</title>
+<meta name="description" content="Words for the Champagny-en-Vanoise Christmas carols, 2026.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f3b5f">
+<style>
+:root{
+  --bg:#fbf7f0; --ink:#1b2430; --muted:#4a5563; --brand:#0f3b5f; --gold:#f2c14e;
+  --card:#ffffff; --line:#d9d2c5; --accent:#a3151f; --focus:#c2410c;
+  --lyric:1.35rem;
+}
+html[data-theme="dark"]{
+  --bg:#10161d; --ink:#f5efe4; --muted:#c3c9d2; --brand:#0b2a44; --card:#18212b;
+  --line:#33404e; --accent:#ffb4a8; --focus:#ffb454;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:10px 14px;border-radius:8px;z-index:20}
+.skip:focus{left:8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Splash */
+.splash{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:32px 20px;background:var(--brand);color:#fff;gap:18px}
+.splash img{width:min(52vw,220px);height:auto}
+.splash h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(1.8rem,7vw,2.6rem);line-height:1.15;margin:0}
+.splash p{margin:0;font-size:1.15rem;color:#e8eef4}
+.splash .year{color:var(--gold);font-weight:700;letter-spacing:.08em}
+.btn-big{font:inherit;font-size:1.2rem;font-weight:700;background:var(--gold);color:#1b2430;border:0;border-radius:999px;
+  padding:14px 30px;min-height:52px;cursor:pointer;margin-top:8px}
+.btn-big:hover{background:#ffd56e}
+.splash :focus-visible{outline-color:#fff}
+
+/* App */
+header.bar{background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.bar img{width:44px;height:44px}
+header.bar h1{font-family:Georgia,serif;font-size:1.15rem;line-height:1.2;margin:0}
+.controls{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.controls .wrap{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.field{flex:1 1 240px;display:flex;flex-direction:column;gap:4px}
+.field label{font-weight:700;font-size:.95rem}
+select,button{font:inherit;color:var(--ink)}
+select{min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:1.05rem;width:100%}
+.group{display:flex;gap:6px;align-items:center}
+.icon-btn{min-width:48px;min-height:48px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);
+  cursor:pointer;font-weight:700;font-size:1rem}
+.icon-btn:hover{border-color:var(--brand)}
+html[data-theme="dark"] .icon-btn:hover{border-color:var(--gold)}
+.icon-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.icon-btn:disabled{opacity:.45;cursor:default}
+.size-label{min-width:3.6em;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
+
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+.song h2{font-family:Georgia,serif;font-size:calc(var(--lyric) * 1.25);line-height:1.2;margin:.2em 0 .8em;color:var(--accent)}
+.part{margin:0 0 1.3em}
+.part h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 .3em;font-weight:700}
+.part p{margin:0;font-size:var(--lyric);line-height:1.45}
+.part .line{display:block;padding-left:1.2em;text-indent:-1.2em;margin-bottom:.15em}
+.refrain p{font-style:italic;padding-left:.9em;border-left:4px solid var(--gold)}
+.nav-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.nav-bottom button{flex:1 1 160px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 16px 32px}
+@media (prefers-reduced-motion:no-preference){ html{scroll-behavior:smooth} }
+</style>
+</head>
+<body>
+<a class="skip" href="#words">Skip to the words</a>
+
+<!-- Splash screen -->
+<div class="splash" id="splash">
+  <img src="logo.svg" alt="">
+  <h1>Champagny-en-Vanoise<br>Christmas Carols</h1>
+  <p class="year">2026</p>
+  <p lang="fr">Chants de Noël</p>
+  <button type="button" class="btn-big" id="start">Open the carols</button>
+</div>
+
+<!-- Main app -->
+<div id="app" hidden>
+  <header class="bar">
+    <img src="logo.svg" alt="">
+    <h1>Champagny Christmas Carols 2026</h1>
+  </header>
+
+  <div class="controls" role="region" aria-label="Carol controls">
+    <div class="wrap">
+      <div class="field">
+        <label for="song">Choose a carol</label>
+        <select id="song"></select>
+      </div>
+      <div class="group" role="group" aria-label="Text size">
+        <button type="button" class="icon-btn" id="smaller" aria-label="Smaller text">A−</button>
+        <span class="size-label" id="size" aria-live="polite">100%</span>
+        <button type="button" class="icon-btn" id="bigger" aria-label="Larger text">A+</button>
+      </div>
+      <button type="button" class="icon-btn" id="theme" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <main id="words" tabindex="-1">
+    <p class="sr-only" id="status" aria-live="polite"></p>
+    <article class="song" id="lyrics" aria-labelledby="song-title"></article>
+    <nav class="nav-bottom" aria-label="Previous and next carol">
+      <button type="button" class="icon-btn" id="prev">← Previous</button>
+      <button type="button" class="icon-btn" id="next">Next →</button>
+    </nav>
+  </main>
+  <footer>Words in the public domain unless noted.</footer>
+</div>
+
+<script src="songs.js"></script>
+<script>
+(function(){
+  var songs = window.SONGS || [];
+  var $ = function(id){ return document.getElementById(id); };
+  var select = $('song'), lyrics = $('lyrics');
+  var SIZES = [1, 1.15, 1.35, 1.6, 1.9, 2.25, 2.7];   // rem
+  var BASE = 2;                                        // index of 100%
+  var store = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+
+  // Text size
+  var sizeIdx = parseInt(store.get('carols-size'), 10);
+  if (isNaN(sizeIdx) || sizeIdx < 0 || sizeIdx >= SIZES.length) sizeIdx = BASE;
+  function applySize(){
+    document.documentElement.style.setProperty('--lyric', SIZES[sizeIdx] + 'rem');
+    $('size').textContent = Math.round(SIZES[sizeIdx] / SIZES[BASE] * 100) + '%';
+    $('smaller').disabled = sizeIdx === 0;
+    $('bigger').disabled = sizeIdx === SIZES.length - 1;
+    store.set('carols-size', sizeIdx);
+  }
+  $('smaller').onclick = function(){ if (sizeIdx > 0){ sizeIdx--; applySize(); } };
+  $('bigger').onclick  = function(){ if (sizeIdx < SIZES.length - 1){ sizeIdx++; applySize(); } };
+
+  // Light / dark
+  var theme = store.get('carols-theme') ||
+    (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  function applyTheme(){
+    document.documentElement.setAttribute('data-theme', theme);
+    $('theme').setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    store.set('carols-theme', theme);
+  }
+  $('theme').onclick = function(){ theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
+
+  // Drop-down
+  songs.forEach(function(s, i){
+    var o = document.createElement('option');
+    o.value = s.id; o.textContent = (i + 1) + '. ' + s.title;
+    if (s.lang && s.lang !== 'en') o.lang = s.lang;
+    select.appendChild(o);
+  });
+
+  function para(lines){
+    var p = document.createElement('p');
+    lines.forEach(function(line){
+      var span = document.createElement('span');
+      span.className = 'line';
+      span.textContent = line;
+      p.appendChild(span);
+    });
+    return p;
+  }
+  function part(label, lines, isRefrain, lang){
+    var sec = document.createElement('section');
+    sec.className = 'part' + (isRefrain ? ' refrain' : '');
+    var h = document.createElement('h3');
+    h.textContent = label;
+    sec.appendChild(h);
+    var p = para(lines);
+    if (lang) p.lang = lang;
+    sec.appendChild(p);
+    return sec;
+  }
+
+  function show(index, moveFocus){
+    var s = songs[index];
+    if (!s) return;
+    select.value = s.id;
+    lyrics.innerHTML = '';
+    var h = document.createElement('h2');
+    h.textContent = s.title;
+    h.id = 'song-title';
+    h.tabIndex = -1;
+    if (s.lang) h.lang = s.lang;
+    lyrics.appendChild(h);
+    var refrainLabel = s.lang === 'fr' ? 'Refrain' : 'Chorus';
+    if (s.refrain && s.refrainFirst) lyrics.appendChild(part(refrainLabel, s.refrain, true, s.lang));
+    s.verses.forEach(function(v, i){
+      lyrics.appendChild(part('Verse ' + (i + 1), v, false, s.lang));
+      if (s.refrain) lyrics.appendChild(part(refrainLabel, s.refrain, true, s.lang));
+    });
+    $('prev').disabled = index === 0;
+    $('next').disabled = index === songs.length - 1;
+    document.title = s.title + ' · Champagny Christmas Carols 2026';
+    if (location.hash !== '#' + s.id) history.replaceState(null, '', '#' + s.id);
+    window.scrollTo(0, 0);
+    $('status').textContent = 'Showing ' + s.title;
+    if (moveFocus) h.focus();
+  }
+  function current(){ return Math.max(0, songs.findIndex(function(s){ return s.id === select.value; })); }
+
+  select.onchange = function(){ show(current(), false); };
+  $('prev').onclick = function(){ show(current() - 1, true); };
+  $('next').onclick = function(){ show(current() + 1, true); };
+
+  function openApp(){
+    $('splash').hidden = true;
+    $('app').hidden = false;
+    select.focus();
+  }
+  $('start').onclick = openApp;
+
+  // Start-up
+  applySize(); applyTheme();
+  var fromHash = songs.findIndex(function(s){ return '#' + s.id === location.hash; });
+  show(fromHash >= 0 ? fromHash : 0, false);
+  if (fromHash >= 0) openApp();   // links to a carol skip the splash
+})();
+</script>
+</body>
+</html>
