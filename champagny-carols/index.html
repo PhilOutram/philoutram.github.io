@@ -28,7 +28,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Helvetica Neu
 .caps{text-transform:uppercase;letter-spacing:.06em;font-weight:800}
 
 /* Logo, with a plain text fallback until the image file is added */
-.logo img{display:block;height:auto}
+.logo img{display:block;height:auto;background:#fff;border-radius:6px}
+html[data-theme="dark"] .logo img{padding:6px}
 .logo .wordmark{display:none;line-height:1.05;color:var(--ink)}
 .logo.no-img img{display:none}
 .logo.no-img .wordmark{display:block}
@@ -38,7 +39,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Helvetica Neu
 /* Splash */
 .splash{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:32px 20px;background:var(--bg);gap:16px;border-top:6px solid var(--red)}
-.splash .logo img{width:min(60vw,240px)}
+.splash .logo img{width:min(64vw,260px)}
 .splash .logo .wordmark{font-size:1.6rem;text-transform:uppercase;font-weight:800}
 .splash h1{font-size:clamp(1.6rem,6.5vw,2.3rem);line-height:1.15;margin:8px 0 0;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
 .splash .year{margin:0;color:var(--accent);font-weight:800;font-size:1.3rem;letter-spacing:.1em}
@@ -50,7 +51,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Helvetica Neu
 /* App */
 header.bar{background:var(--bg);border-top:6px solid var(--red);border-bottom:1px solid var(--line);
   display:flex;align-items:center;gap:14px;padding:10px 16px}
-header.bar .logo img{height:48px;width:auto}
+header.bar .logo img{height:64px;width:auto}
 header.bar .logo .wordmark{font-size:.95rem;text-transform:uppercase;font-weight:800}
 header.bar h1{font-size:.95rem;line-height:1.25;margin:0;text-transform:uppercase;letter-spacing:.05em;font-weight:800}
 header.bar h1 small{display:block;color:var(--accent);font-size:inherit}
@@ -88,8 +89,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
 <!-- Splash screen -->
 <div class="splash" id="splash">
   <div class="logo">
-    <img src="logo.png" alt="La Plagne Champagny-en-Vanoise" onerror="this.parentNode.classList.add('no-img')">
-    <div class="wordmark" aria-hidden="true"><b>La Plagne</b><span>Champagny-en-Vanoise</span></div>
+    <img src="logo.png" alt="Champagny-en-Vanoise, Paradiski" onerror="this.parentNode.classList.add('no-img')">
+    <div class="wordmark" aria-hidden="true"><b>Champagny</b><span>en Vanoise</span></div>
   </div>
   <h1>Christmas Carols</h1>
   <p class="year">2026</p>
@@ -103,9 +104,9 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
   <header class="bar">
     <div class="logo">
       <img src="logo.png" alt="" onerror="this.parentNode.classList.add('no-img')">
-      <div class="wordmark" aria-hidden="true"><b>La Plagne</b><span>Champagny-en-Vanoise</span></div>
+      <div class="wordmark" aria-hidden="true"><b>Champagny</b><span>en Vanoise</span></div>
     </div>
-    <h1>Christmas Carols <small>Champagny 2026</small></h1>
+    <h1>Christmas Carols <small>2026</small></h1>
   </header>
 
   <div class="controls" role="region" aria-label="Carol controls">
