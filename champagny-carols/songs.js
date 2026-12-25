@@ -564,7 +564,7 @@ window.SONGS = [
   "id": "white-christmas",
   "title": "White Christmas",
   "lang": "en",
-  "link": "https://www.google.com/search?q=White+Christmas+Irving+Berlin+lyrics"
+  "link": "https://genius.com/Irving-berlin-white-christmas-lyrics"
  },
  {
   "number": 14,
