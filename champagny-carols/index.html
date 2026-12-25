@@ -8,6 +8,9 @@
 <link rel="icon" href="../assets/icons/champagny-carols.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icons/champagny-carols.png">
 <meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#ffffff; --ink:#1c2541; --muted:#5a6275; --brand:#1c2541; --red:#d7141f;
@@ -17,7 +20,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Helvetica Neue",Arial,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 Lora,Georgia,"Times New Roman",serif}
+.title-font{font-family:Cinzel,Georgia,serif}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:10px 14px;border-radius:6px;z-index:20}
 .skip:focus{left:8px}
@@ -37,10 +41,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Helvetica Neu
   text-align:center;padding:32px 20px;background:var(--bg);gap:16px;border-top:6px solid var(--red)}
 .splash .logo img{width:min(64vw,260px)}
 .splash .logo .wordmark{font-size:1.6rem;text-transform:uppercase;font-weight:800}
-.splash h1{font-size:clamp(1.6rem,6.5vw,2.3rem);line-height:1.15;margin:8px 0 0;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
-.splash .year{margin:0;color:var(--accent);font-weight:800;font-size:1.3rem;letter-spacing:.1em}
-.splash .fr{margin:0;color:var(--muted);font-size:1.1rem}
-.btn-big{font:inherit;font-size:1.1rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--red);color:#fff;
+.splash h1{font-family:Cinzel,Georgia,serif;font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.15;margin:8px 0 0;letter-spacing:.04em;font-weight:700}
+.splash .year{margin:0;color:var(--accent);font-family:Cinzel,Georgia,serif;font-weight:700;font-size:1.3rem;letter-spacing:.12em}
+.splash .fr{margin:0;color:var(--muted);font-size:1.1rem;font-style:italic}
+.btn-big{font:inherit;font-family:Cinzel,Georgia,serif;font-size:1.1rem;font-weight:700;letter-spacing:.06em;background:var(--red);color:#fff;
   border:0;border-radius:4px;padding:15px 32px;min-height:52px;cursor:pointer;margin-top:12px}
 .btn-big:hover{background:#b00f18}
 
@@ -49,34 +53,44 @@ header.bar{background:var(--bg);border-top:6px solid var(--red);border-bottom:1p
   display:flex;align-items:center;gap:14px;padding:10px 16px}
 header.bar .logo img{height:64px;width:auto}
 header.bar .logo .wordmark{font-size:.95rem;text-transform:uppercase;font-weight:800}
-header.bar h1{font-size:.95rem;line-height:1.25;margin:0;text-transform:uppercase;letter-spacing:.05em;font-weight:800}
+header.bar h1{font-family:Cinzel,Georgia,serif;font-size:1.05rem;line-height:1.25;margin:0;letter-spacing:.04em;font-weight:700}
 header.bar h1 small{display:block;color:var(--accent);font-size:inherit}
 .controls{position:sticky;top:0;z-index:5;background:var(--soft);border-bottom:1px solid var(--line);padding:10px 16px}
 .controls .wrap{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .field{flex:1 1 240px;display:flex;flex-direction:column;gap:4px}
-.field label{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
-select,button{font:inherit;color:var(--ink)}
-select{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:1.05rem;width:100%}
+.field .field-label{font-weight:600;font-size:.85rem;font-variant:small-caps;text-transform:lowercase;letter-spacing:.08em}
+button{font:inherit;color:var(--ink)}
+.picker{position:relative}
+.picker-btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+  padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:1.05rem;cursor:pointer}
+.picker-btn::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px)}
+.picker-btn[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-3px)}
+.song-list{list-style:none;margin:6px 0 0;padding:4px 0;background:var(--card);border:1px solid var(--line);border-radius:4px;
+  box-shadow:0 8px 24px rgba(28,37,65,.15);max-height:60vh;overflow-y:auto;position:absolute;left:0;right:0;z-index:10}
+.song-list a{display:block;padding:12px 14px;min-height:48px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--soft)}
+.song-list li:last-child a{border-bottom:0}
+.song-list a:hover{background:var(--soft)}
+.song-list a[aria-current="true"]{font-weight:700;border-left:4px solid var(--red);padding-left:10px}
 .group{display:flex;gap:6px;align-items:center}
 .icon-btn{min-width:48px;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:var(--card);
-  cursor:pointer;font-weight:800;font-size:.95rem}
+  cursor:pointer;font-weight:600;font-size:1rem}
 .icon-btn:hover{border-color:var(--ink)}
 .icon-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .icon-btn:disabled{opacity:.4;cursor:default}
 .sizes{display:flex;flex-direction:column;gap:4px}
-.size-title{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.size-title{font-weight:600;font-size:.85rem;font-variant:small-caps;text-transform:lowercase;letter-spacing:.08em}
 .size-btn{width:56px;height:48px;padding:0;display:flex;align-items:center;justify-content:center}
 
 main{max-width:760px;margin:0 auto;padding:24px 16px 40px}
-.song h2{font-size:calc(var(--lyric) * 1.2);line-height:1.2;margin:.1em 0 .9em;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.song h2{font-family:Cinzel,Georgia,serif;font-size:calc(var(--lyric) * 1.2);line-height:1.25;margin:.1em 0 .9em;font-weight:700;letter-spacing:.02em}
 .song h2::after{content:"";display:block;width:48px;height:4px;background:var(--red);margin-top:.4em}
 .part{margin:0 0 1.3em}
-.part h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 .3em;font-weight:800}
+.part h3{font-size:.9rem;font-style:italic;letter-spacing:.02em;color:var(--muted);margin:0 0 .25em;font-weight:400}
 .part p{margin:0;font-size:var(--lyric);line-height:1.45}
 .part .line{display:block;padding-left:1.2em;text-indent:-1.2em;margin-bottom:.15em}
-.refrain p{font-weight:700;padding-left:.9em;border-left:4px solid var(--red)}
+.refrain p{font-weight:600;font-style:italic;padding-left:.9em;border-left:4px solid var(--red)}
 .nav-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
-.nav-bottom button{flex:1 1 160px;text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.nav-bottom button{flex:1 1 160px;text-align:center}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px}
 @media (prefers-reduced-motion:no-preference){ html{scroll-behavior:smooth} }
 </style>
@@ -110,14 +124,17 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
   <div class="controls" role="region" aria-label="Carol controls">
     <div class="wrap">
       <div class="field">
-        <label for="song">Choose a carol</label>
-        <select id="song"></select>
+        <span class="field-label" id="pick-label">Choose a carol</span>
+        <div class="picker">
+          <button type="button" class="picker-btn" id="pick" aria-expanded="false" aria-controls="song-list" aria-describedby="pick-label"></button>
+          <ul class="song-list" id="song-list" hidden></ul>
+        </div>
       </div>
       <div class="sizes" role="group" aria-labelledby="size-label">
         <span class="size-title" id="size-label">Text size</span>
         <div class="group">
-          <button type="button" class="icon-btn size-btn" data-size="0" aria-label="Small text" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
-          <button type="button" class="icon-btn size-btn" data-size="1" aria-label="Medium text" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-btn size-btn" data-size="0" aria-label="Small text" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-btn size-btn" data-size="1" aria-label="Medium text" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
           <button type="button" class="icon-btn size-btn" data-size="2" aria-label="Large text" aria-pressed="false"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
         </div>
       </div>
@@ -140,7 +157,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
 (function(){
   var songs = window.SONGS || [];
   var $ = function(id){ return document.getElementById(id); };
-  var select = $('song'), lyrics = $('lyrics');
+  var pick = $('pick'), list = $('song-list'), lyrics = $('lyrics'), currentIdx = 0;
   var store = {
     get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
     set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
@@ -148,23 +165,37 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
 
   // Text size: small, medium, large
   var SIZES = [1.15, 1.5, 2];   // rem
-  var sizeIdx = parseInt(store.get('carols-text'), 10);
-  if (isNaN(sizeIdx) || sizeIdx < 0 || sizeIdx > 2) sizeIdx = 1;
+  var sizeIdx = parseInt(store.get('carols-size-v2'), 10);
+  if (isNaN(sizeIdx) || sizeIdx < 0 || sizeIdx > 2) sizeIdx = 0;
   var sizeBtns = document.querySelectorAll('.size-btn');
   function applySize(){
     document.documentElement.style.setProperty('--lyric', SIZES[sizeIdx] + 'rem');
     sizeBtns.forEach(function(b){ b.setAttribute('aria-pressed', +b.dataset.size === sizeIdx ? 'true' : 'false'); });
-    store.set('carols-text', sizeIdx);
+    store.set('carols-size-v2', sizeIdx);
   }
   sizeBtns.forEach(function(b){ b.onclick = function(){ sizeIdx = +b.dataset.size; applySize(); }; });
 
-  // Drop-down
+  // Carol list: tap a title to go straight to it
   songs.forEach(function(s, i){
-    var o = document.createElement('option');
-    o.value = s.id; o.textContent = (i + 1) + '. ' + s.title;
-    if (s.lang && s.lang !== 'en') o.lang = s.lang;
-    select.appendChild(o);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + s.id;
+    a.textContent = (i + 1) + '. ' + s.title;
+    if (s.lang && s.lang !== 'en') a.lang = s.lang;
+    a.onclick = function(e){ e.preventDefault(); closeList(false); show(i, true); };
+    li.appendChild(a); list.appendChild(li);
   });
+  function openList(){
+    list.hidden = false; pick.setAttribute('aria-expanded', 'true');
+    var cur = list.querySelector('[aria-current="true"]') || list.querySelector('a');
+    cur.scrollIntoView({block: 'nearest'}); cur.focus();
+  }
+  function closeList(refocus){
+    list.hidden = true; pick.setAttribute('aria-expanded', 'false');
+    if (refocus) pick.focus();
+  }
+  pick.onclick = function(){ list.hidden ? openList() : closeList(true); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !list.hidden) closeList(true); });
+  document.addEventListener('click', function(e){ if (!list.hidden && !e.target.closest('.picker')) closeList(false); });
 
   function para(lines, lang){
     var p = document.createElement('p');
@@ -192,7 +223,12 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
   function show(index, moveFocus){
     var s = songs[index];
     if (!s) return;
-    select.value = s.id;
+    currentIdx = index;
+    pick.textContent = (index + 1) + '. ' + s.title;
+    pick.lang = s.lang && s.lang !== 'en' ? s.lang : '';
+    list.querySelectorAll('a').forEach(function(a, i){
+      if (i === index) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
     lyrics.innerHTML = '';
     var h = document.createElement('h2');
     h.textContent = s.title;
@@ -214,16 +250,15 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
     $('status').textContent = 'Showing ' + s.title;
     if (moveFocus) h.focus();
   }
-  function current(){ return Math.max(0, songs.findIndex(function(s){ return s.id === select.value; })); }
+  function current(){ return currentIdx; }
 
-  select.onchange = function(){ show(current(), false); };
   $('prev').onclick = function(){ show(current() - 1, true); };
   $('next').onclick = function(){ show(current() + 1, true); };
 
   function openApp(){
     $('splash').hidden = true;
     $('app').hidden = false;
-    select.focus();
+    pick.focus();
   }
   $('start').onclick = openApp;
 
