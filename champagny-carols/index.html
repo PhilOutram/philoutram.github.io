@@ -13,10 +13,6 @@
   --card:#ffffff; --soft:#f3f5f9; --line:#dde1ea; --accent:#d7141f; --focus:#d7141f;
   --lyric:1.35rem;
 }
-html[data-theme="dark"]{
-  --bg:#121726; --ink:#f2f4f8; --muted:#b9c0cf; --card:#1b2236; --soft:#1b2236;
-  --line:#323b55; --accent:#ff8a8f; --focus:#ffb454;
-}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -29,7 +25,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Helvetica Neu
 
 /* Logo, with a plain text fallback until the image file is added */
 .logo img{display:block;height:auto;background:#fff;border-radius:6px}
-html[data-theme="dark"] .logo img{padding:6px}
 .logo .wordmark{display:none;line-height:1.05;color:var(--ink)}
 .logo.no-img img{display:none}
 .logo.no-img .wordmark{display:block}
@@ -67,7 +62,9 @@ select{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radi
 .icon-btn:hover{border-color:var(--ink)}
 .icon-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .icon-btn:disabled{opacity:.4;cursor:default}
-.size-label{min-width:3.6em;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
+.sizes{display:flex;flex-direction:column;gap:4px}
+.size-title{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.size-btn{width:56px;height:48px;padding:0;display:flex;align-items:center;justify-content:center}
 
 main{max-width:760px;margin:0 auto;padding:24px 16px 40px}
 .song h2{font-size:calc(var(--lyric) * 1.2);line-height:1.2;margin:.1em 0 .9em;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
@@ -115,12 +112,14 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
         <label for="song">Choose a carol</label>
         <select id="song"></select>
       </div>
-      <div class="group" role="group" aria-label="Text size">
-        <button type="button" class="icon-btn" id="smaller" aria-label="Smaller text">A−</button>
-        <span class="size-label" id="size" aria-live="polite">100%</span>
-        <button type="button" class="icon-btn" id="bigger" aria-label="Larger text">A+</button>
+      <div class="sizes" role="group" aria-labelledby="size-label">
+        <span class="size-title" id="size-label">Text size</span>
+        <div class="group">
+          <button type="button" class="icon-btn size-btn" data-size="0" aria-label="Small text" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-btn size-btn" data-size="1" aria-label="Medium text" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-btn size-btn" data-size="2" aria-label="Large text" aria-pressed="false"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+        </div>
       </div>
-      <button type="button" class="icon-btn" id="theme" aria-pressed="false">Dark</button>
     </div>
   </div>
 
@@ -141,35 +140,22 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
   var songs = window.SONGS || [];
   var $ = function(id){ return document.getElementById(id); };
   var select = $('song'), lyrics = $('lyrics');
-  var SIZES = [1, 1.15, 1.35, 1.6, 1.9, 2.25, 2.7];   // rem
-  var BASE = 2;                                        // index of 100%
   var store = {
     get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
     set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
   };
 
-  // Text size
-  var sizeIdx = parseInt(store.get('carols-size'), 10);
-  if (isNaN(sizeIdx) || sizeIdx < 0 || sizeIdx >= SIZES.length) sizeIdx = BASE;
+  // Text size: small, medium, large
+  var SIZES = [1.15, 1.5, 2];   // rem
+  var sizeIdx = parseInt(store.get('carols-text'), 10);
+  if (isNaN(sizeIdx) || sizeIdx < 0 || sizeIdx > 2) sizeIdx = 1;
+  var sizeBtns = document.querySelectorAll('.size-btn');
   function applySize(){
     document.documentElement.style.setProperty('--lyric', SIZES[sizeIdx] + 'rem');
-    $('size').textContent = Math.round(SIZES[sizeIdx] / SIZES[BASE] * 100) + '%';
-    $('smaller').disabled = sizeIdx === 0;
-    $('bigger').disabled = sizeIdx === SIZES.length - 1;
-    store.set('carols-size', sizeIdx);
+    sizeBtns.forEach(function(b){ b.setAttribute('aria-pressed', +b.dataset.size === sizeIdx ? 'true' : 'false'); });
+    store.set('carols-text', sizeIdx);
   }
-  $('smaller').onclick = function(){ if (sizeIdx > 0){ sizeIdx--; applySize(); } };
-  $('bigger').onclick  = function(){ if (sizeIdx < SIZES.length - 1){ sizeIdx++; applySize(); } };
-
-  // Light / dark
-  var theme = store.get('carols-theme') ||
-    (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  function applyTheme(){
-    document.documentElement.setAttribute('data-theme', theme);
-    $('theme').setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    store.set('carols-theme', theme);
-  }
-  $('theme').onclick = function(){ theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
+  sizeBtns.forEach(function(b){ b.onclick = function(){ sizeIdx = +b.dataset.size; applySize(); }; });
 
   // Drop-down
   songs.forEach(function(s, i){
@@ -241,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
   $('start').onclick = openApp;
 
   // Start-up
-  applySize(); applyTheme();
+  applySize();
   var fromHash = songs.findIndex(function(s){ return '#' + s.id === location.hash; });
   show(fromHash >= 0 ? fromHash : 0, false);
   if (fromHash >= 0) openApp();   // links to a carol skip the splash
