@@ -7,6 +7,9 @@ layout: default
 ## Most popular
 - <img class="app-icon" src="assets/icons/ideas-board.png" alt=""> [Ideas Board](https://ideas-board-mu.vercel.app/)
 
+## Other
+- <img class="app-icon" src="assets/icons/champagny-carols.png" alt=""> [Champagny Christmas Carols 2026](champagny-carols/)
+
 ## Apps
 
 - <img class="app-icon" src="assets/icons/piano-practice.png" alt=""> [Piano Practice](/piano-practice)
