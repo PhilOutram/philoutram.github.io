@@ -140,7 +140,7 @@ html:not(.pdf-players):not(.pdf-score) #sheets{display:none}
 }
 @page{size:A4;margin:12mm}
 @page land{size:A4 landscape;margin:10mm}
-@media print{#scoresheet{page:land}#scoresheet table.sb{table-layout:fixed;width:100%}#scoresheet .sb th{font-size:15px;text-align:center;height:14mm}#scoresheet .sb td{height:17.5mm;font-size:16px}#scoresheet .sb td:first-child{font:400 18px "Lilita One",sans-serif;color:#a3151f}}
+@media print{#offl{display:none!important}#scoresheet{page:land}#scoresheet table.sb{table-layout:fixed;width:100%}#scoresheet .sb th{font-size:15px;text-align:center;height:14mm}#scoresheet .sb td{height:17.5mm;font-size:16px}#scoresheet .sb td:first-child{font:400 18px "Lilita One",sans-serif;color:#a3151f}}
 </style>
 </head>
 <body>
@@ -500,5 +500,12 @@ const setSkip=()=>{skipBtn.textContent=`Skip Song (${skips})`;skipBtn.disabled=!
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<div id="offl" hidden style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#1f6b45;color:#fff;font:700 14px Nunito,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:99">✓ Saved: works offline</div>
+<script>
+if('serviceWorker' in navigator&&isSecureContext){
+ navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+ navigator.serviceWorker.ready.then(()=>{const o=document.getElementById('offl');if(!o||document.documentElement.className.includes('pdf'))return;o.hidden=false;setTimeout(()=>o.hidden=true,5000)});
+}
+</script>
 </body>
 </html>
