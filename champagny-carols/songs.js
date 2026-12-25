@@ -11,6 +11,8 @@
              (refrainFirst: true also shows it before verse 1)
     verses   a list of verses; each is a list of lines, or
              { label: "Verse 2 · Men", lines: [...] } for a custom heading
+    link     instead of verses: a link to find the words elsewhere
+             (used for songs still in copyright)
 */
 window.SONGS = [
  {
@@ -44,6 +46,13 @@ window.SONGS = [
     "The holly bears the crown."
    ]
   ]
+ },
+ {
+  "number": 2,
+  "id": "o-christmas-tree",
+  "title": "O Christmas Tree",
+  "lang": "en",
+  "link": "https://www.google.com/search?q=O+Christmas+Tree+lyrics"
  },
  {
   "number": 2,
@@ -248,6 +257,13 @@ window.SONGS = [
   ]
  },
  {
+  "number": 5,
+  "id": "farandole-de-noel",
+  "title": "Farandole de Noël",
+  "lang": "fr",
+  "link": "https://www.google.com/search?q=Farandole+de+No%C3%ABl+paroles"
+ },
+ {
   "number": 6,
   "id": "jingle-bells",
   "title": "Jingle Bells",
@@ -294,6 +310,13 @@ window.SONGS = [
     "But quickly drove away."
    ]
   ]
+ },
+ {
+  "number": 6,
+  "id": "vive-le-vent",
+  "title": "Vive le vent",
+  "lang": "fr",
+  "link": "https://www.google.com/search?q=Vive+le+vent+paroles"
  },
  {
   "number": 7,
@@ -388,6 +411,13 @@ window.SONGS = [
     "Jesus, Lord, at Thy birth."
    ]
   ]
+ },
+ {
+  "number": 9,
+  "id": "douce-nuit",
+  "title": "Douce nuit, sainte nuit",
+  "lang": "fr",
+  "link": "https://www.google.com/search?q=Douce+nuit+sainte+nuit+paroles"
  },
  {
   "number": 9,
@@ -530,6 +560,41 @@ window.SONGS = [
   ]
  },
  {
+  "number": 13,
+  "id": "white-christmas",
+  "title": "White Christmas",
+  "lang": "en",
+  "link": "https://www.google.com/search?q=White+Christmas+Irving+Berlin+lyrics"
+ },
+ {
+  "number": 14,
+  "id": "frosty-the-snowman",
+  "title": "Frosty the Snowman",
+  "lang": "en",
+  "link": "https://www.google.com/search?q=Frosty+the+Snowman+lyrics"
+ },
+ {
+  "number": 15,
+  "id": "merry-xmas-everybody",
+  "title": "Merry Xmas Everybody",
+  "lang": "en",
+  "link": "https://www.google.com/search?q=Merry+Xmas+Everybody+Slade+lyrics"
+ },
+ {
+  "number": 16,
+  "id": "winter-wonderland",
+  "title": "Winter Wonderland",
+  "lang": "en",
+  "link": "https://www.google.com/search?q=Winter+Wonderland+lyrics"
+ },
+ {
+  "number": 17,
+  "id": "petit-papa-noel",
+  "title": "Petit Papa Noël",
+  "lang": "fr",
+  "link": "https://www.google.com/search?q=Petit+Papa+No%C3%ABl+Tino+Rossi+paroles"
+ },
+ {
   "number": 18,
   "id": "we-wish-you-a-merry-christmas",
   "title": "We Wish You a Merry Christmas",
@@ -568,6 +633,13 @@ window.SONGS = [
   ]
  },
  {
+  "number": 19,
+  "id": "feliz-navidad",
+  "title": "Feliz Navidad",
+  "lang": "en",
+  "link": "https://www.google.com/search?q=Feliz+Navidad+Jos%C3%A9+Feliciano+lyrics"
+ },
+ {
   "number": 20,
   "id": "il-est-ne",
   "title": "Il est né, le divin Enfant",
@@ -599,6 +671,13 @@ window.SONGS = [
     "Pour un Dieu quel abaissement !"
    ]
   ]
+ },
+ {
+  "number": 21,
+  "id": "etoile-des-neiges",
+  "title": "Étoile des neiges",
+  "lang": "fr",
+  "link": "https://www.google.com/search?q=%C3%89toile+des+neiges+paroles"
  },
  {
   "number": 22,
@@ -834,6 +913,20 @@ window.SONGS = [
     "And to follow the star wherever it went."
    ]
   ]
+ },
+ {
+  "number": 25,
+  "id": "calypso-carol",
+  "title": "Calypso Carol",
+  "lang": "en",
+  "link": "https://www.google.com/search?q=Calypso+Carol+See+him+lying+on+a+bed+of+straw+lyrics"
+ },
+ {
+  "number": 26,
+  "id": "petit-garcon",
+  "title": "Petit garçon",
+  "lang": "fr",
+  "link": "https://www.google.com/search?q=Petit+gar%C3%A7on+chanson+de+No%C3%ABl+paroles"
  },
  {
   "number": 27,

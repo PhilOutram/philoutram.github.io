@@ -94,6 +94,9 @@ main{max-width:760px;margin:0 auto;padding:24px 16px 40px}
 .part h3{font-size:.9rem;font-style:italic;letter-spacing:.02em;color:var(--muted);margin:0 0 .25em;font-weight:400}
 .part p{margin:0;font-size:var(--lyric);line-height:1.45}
 .part .line{display:block;padding-left:1.2em;text-indent:-1.2em;margin-bottom:.15em}
+.link-note{font-size:var(--lyric);line-height:1.45;color:var(--muted);margin:0 0 1em}
+.find-words{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:4px;min-height:48px;font-size:1.05rem}
+.find-words:hover{background:#b00f18}
 .refrain p{font-weight:600;font-style:italic;padding-left:.9em;border-left:4px solid var(--red)}
 .nav-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
 .nav-bottom button{flex:1 1 160px;text-align:center}
@@ -159,7 +162,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
       <button type="button" class="icon-btn" id="next">Next →</button>
     </nav>
   </main>
-  <footer>Words in the public domain unless noted.</footer>
+  <footer>Words shown here are in the public domain. Songs still in copyright link to their words elsewhere.</footer>
 </div>
 
 <script src="songs.js"></script>
@@ -246,6 +249,17 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
     h.tabIndex = -1;
     if (s.lang) h.lang = s.lang;
     lyrics.appendChild(h);
+    if (s.link) {
+      var note = document.createElement('p');
+      note.className = 'link-note';
+      note.textContent = 'The words to this song aren\u2019t included here.';
+      var a = document.createElement('a');
+      a.className = 'find-words';
+      a.href = s.link; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = 'Find the words <span aria-hidden="true">\u2197</span><span class="sr-only"> (opens in a new tab)</span>';
+      lyrics.appendChild(note); lyrics.appendChild(a);
+      finish(); return;
+    }
     var refrainLabel = s.lang === 'en' ? 'Chorus' : 'Refrain';
     if (s.refrain && s.refrainFirst) lyrics.appendChild(part(refrainLabel, s.refrain, true, s.lang));
     s.verses.forEach(function(v, i){
@@ -253,13 +267,16 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px
       lyrics.appendChild(part(label, lines, false, s.lang));
       if (s.refrain) lyrics.appendChild(part(refrainLabel, s.refrain, true, s.lang));
     });
-    $('prev').disabled = index === 0;
-    $('next').disabled = index === songs.length - 1;
-    document.title = s.title + ' · Champagny Christmas Carols 2026';
-    if (location.hash !== '#' + s.id) history.replaceState(null, '', '#' + s.id);
-    window.scrollTo(0, 0);
-    $('status').textContent = 'Showing ' + s.title;
-    if (moveFocus) h.focus();
+    finish();
+    function finish(){
+      $('prev').disabled = index === 0;
+      $('next').disabled = index === songs.length - 1;
+      document.title = s.title + ' · Champagny Christmas Carols 2026';
+      if (location.hash !== '#' + s.id) history.replaceState(null, '', '#' + s.id);
+      window.scrollTo(0, 0);
+      $('status').textContent = 'Showing ' + s.title;
+      if (moveFocus) h.focus();
+    }
   }
   function current(){ return currentIdx; }
 
