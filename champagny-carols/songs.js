@@ -417,7 +417,7 @@ window.SONGS = [
   "id": "douce-nuit",
   "title": "Douce nuit, sainte nuit",
   "lang": "fr",
-  "link": "https://www.google.com/search?q=Douce+nuit+sainte+nuit+paroles"
+  "link": "https://www.paroles.net/chants-de-noel/paroles-douce-nuit-sainte-nuit"
  },
  {
   "number": 9,
