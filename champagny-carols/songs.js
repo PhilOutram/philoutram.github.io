@@ -919,7 +919,7 @@ window.SONGS = [
   "id": "calypso-carol",
   "title": "Calypso Carol",
   "lang": "en",
-  "link": "https://www.google.com/search?q=Calypso+Carol+See+him+lying+on+a+bed+of+straw+lyrics"
+  "link": "https://www.inspireculture.org.uk/documents/3998/4a._Calypso_Carol_-_Lyrics.pdf"
  },
  {
   "number": 26,
