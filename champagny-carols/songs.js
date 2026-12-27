@@ -571,7 +571,7 @@ window.SONGS = [
   "id": "frosty-the-snowman",
   "title": "Frosty the Snowman",
   "lang": "en",
-  "link": "https://www.google.com/search?q=Frosty+the+Snowman+lyrics"
+  "link": "https://genius.com/Christmas-songs-frosty-the-snowman-lyrics"
  },
  {
   "number": 15,
