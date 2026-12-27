@@ -261,7 +261,7 @@ window.SONGS = [
   "id": "farandole-de-noel",
   "title": "Farandole de Noël",
   "lang": "fr",
-  "link": "https://www.google.com/search?q=Farandole+de+No%C3%ABl+paroles"
+  "link": "https://menomblet-stmichel.fr/wp-content/uploads/2018/10/Farandole-de-Noel.pdf"
  },
  {
   "number": 6,
