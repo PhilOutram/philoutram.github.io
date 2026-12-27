@@ -316,7 +316,7 @@ window.SONGS = [
   "id": "vive-le-vent",
   "title": "Vive le vent",
   "lang": "fr",
-  "link": "https://www.google.com/search?q=Vive+le+vent+paroles"
+  "link": "https://genius.com/Henri-des-vive-le-vent-lyrics"
  },
  {
   "number": 7,
