@@ -52,7 +52,7 @@ window.SONGS = [
   "id": "o-christmas-tree",
   "title": "O Christmas Tree",
   "lang": "en",
-  "link": "https://www.google.com/search?q=O+Christmas+Tree+lyrics"
+  "link": "https://genius.com/Christmas-songs-o-christmas-tree-lyrics"
  },
  {
   "number": 2,
