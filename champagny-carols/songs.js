@@ -677,7 +677,7 @@ window.SONGS = [
   "id": "etoile-des-neiges",
   "title": "Étoile des neiges",
   "lang": "fr",
-  "link": "https://www.google.com/search?q=%C3%89toile+des+neiges+paroles"
+  "link": "https://genius.com/Line-renaud-etoile-des-neiges-lyrics"
  },
  {
   "number": 22,
