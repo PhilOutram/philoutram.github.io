@@ -261,7 +261,7 @@ window.SONGS = [
   "id": "farandole-de-noel",
   "title": "Farandole de Noël",
   "lang": "fr",
-  "link": "https://menomblet-stmichel.fr/wp-content/uploads/2018/10/Farandole-de-Noel.pdf"
+  "link": "https://teteamodeler.ouest-france.fr/vip2/nouveaux/expression/fiche261.asp"
  },
  {
   "number": 6,
