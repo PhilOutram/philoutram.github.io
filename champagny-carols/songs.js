@@ -926,7 +926,7 @@ window.SONGS = [
   "id": "petit-garcon",
   "title": "Petit garçon",
   "lang": "fr",
-  "link": "https://www.google.com/search?q=Petit+gar%C3%A7on+chanson+de+No%C3%ABl+paroles"
+  "link": "https://dessinemoiunehistoire.net/chanson-petit-garcon-roger-miller/"
  },
  {
   "number": 27,
