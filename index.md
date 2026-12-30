@@ -7,7 +7,8 @@ layout: default
 ## Most popular
 - <img class="app-icon" src="assets/icons/ideas-board.png" alt=""> [Ideas Board](https://ideas-board-mu.vercel.app/)
 
-## Other
+## Champagny
+- <img class="app-icon" src="assets/icons/champagny-weather.svg" alt=""> [Champagny Ski Forecast](champagny-weather/)
 - <img class="app-icon" src="assets/icons/champagny-carols.png" alt=""> [Champagny Christmas Carols 2026](champagny-carols/)
 
 ## Apps
@@ -24,13 +25,13 @@ layout: default
 - <img class="app-icon" src="assets/icons/guit-box.png" alt=""> [Guit Box](https://guit-box.vercel.app/)
 - <img class="app-icon" src="assets/icons/first-twenty.svg" alt=""> [First Twenty](first-twenty)
 - <img class="app-icon" src="assets/icons/birthdays.png" alt=""> [Birthdays](https://birthday-calendar-bice.vercel.app/)
-- [DnD Map Scratcher](dnd-map-scratcher)
+- <span class="app-icon"></span> [DnD Map Scratcher](dnd-map-scratcher)
 - <img class="app-icon" src="assets/icons/back-reset.png" alt=""> [Back Reset](back-reset)
 
 ## Games
 - <img class="app-icon" src="assets/icons/family-games.svg" alt=""> [Family Games](https://family-games-drab.vercel.app/)
 - <img class="app-icon" src="assets/icons/game-rules.svg" alt=""> [Family Game Rules](game-rules)
-- <img class="app-icon" src="assets/icons/hunters.svg" alt=""> [Hunters](https://hunters-sigma.vercel.app/) - work in progress
+- <img class="app-icon" src="assets/icons/hunters.svg" alt=""> <span>[Hunters](https://hunters-sigma.vercel.app/) - work in progress</span>
 - <img class="app-icon" src="assets/icons/traitors.png" alt=""> [Traitors](traitors)
 - <img class="app-icon" src="assets/icons/among-us.png" alt=""> [Among Us](among-us)
 - <img class="app-icon" src="assets/icons/st-hilaire.svg" alt=""> [St Hilaire](https://st-hilaire.vercel.app)
@@ -39,7 +40,7 @@ layout: default
 - <img class="app-icon" src="assets/icons/team-sudoku.svg" alt=""> [Team Sudoku](https://team-sudoku.vercel.app/)
 - <img class="app-icon" src="assets/icons/mech-attack.png" alt=""> [Mech Attack](mech-attack)
 - <img class="app-icon" src="assets/icons/myths-of-time.png" alt=""> [Myths of Time](myths-of-time)
-- [Hex Tribes](hex-tribes)
+- <span class="app-icon"></span> [Hex Tribes](hex-tribes)
 
 ## Party Games
 - <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup - host and printables](xmas-cup/host/)
@@ -54,16 +55,16 @@ layout: default
 
 - <img class="app-icon" src="assets/icons/teamo.png" alt=""> [Teamo](https://teamo-ruby-seven.vercel.app/)
 - <img class="app-icon" src="assets/icons/isca-m4.svg" alt=""> [ISCA M4 App](isca-m4-hockey-app)
-- <img class="app-icon" src="assets/icons/hockey-stats.png" alt=""> [25/26 Results Analysis](hockey-league-analysis) - [Python source on GitHub](https://github.com/PhilOutram/hockey-league-analysis)
+- <img class="app-icon" src="assets/icons/hockey-stats.png" alt=""> <span>[25/26 Results Analysis](hockey-league-analysis) - [Python source on GitHub](https://github.com/PhilOutram/hockey-league-analysis)</span>
 - <img class="app-icon" src="assets/icons/west-hockey.png" alt=""> [West Hockey League – Division 2 South](https://west.englandhockey.co.uk/competitions/2026-2027-4714903-adult-west-open---mens-group-4716307-west-open---mens-division-2-south)
 - <img class="app-icon" src="assets/icons/isca-club.png" alt=""> [Isca Hockey Club](https://isca-club-app.vercel.app/)
-- [ISCA Playbook](isca-playbook)
-- [ISCA Playbook (Team)](https://isca-playbook-team.vercel.app/) - sign-in coming soon
+- <span class="app-icon"></span> [ISCA Playbook](isca-playbook)
+- <span class="app-icon"></span> <span>[ISCA Playbook (Team)](https://isca-playbook-team.vercel.app/) - sign-in coming soon</span>
 
-## Other
+## Tours
 
 - <img class="app-icon" src="assets/icons/kcs-tour.svg" alt=""> [King Charles Street Tour](kcs-tour)
 - <img class="app-icon" src="assets/icons/dartmoor-tour.svg" alt=""> [Dartmoor Photography Tour](dartmoor-photo-tour/)
 
 
-v1.16
+v1.17

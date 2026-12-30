@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Champagny ski forecast</title>
+<link rel="icon" href="../assets/icons/champagny-weather.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a26);--ink:light-dark(#12283a,#eaf3f9);--mute:light-dark(#516575,#a3b8c7);--line:light-dark(#d5e0e8,#29404f);--band:light-dark(#0b5d86,#0b4a6b);--fan:light-dark(#2b8fc0,#5bb8e5);--hot:light-dark(#c2410c,#ff9a62);--trip:light-dark(#eaf5fb,#122b3d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.in{max-width:900px;margin:auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:20px 0}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px}
+h2{font-size:21px;line-height:1.2;margin:30px 0 6px}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:4px 0;max-width:68ch}.mute{color:var(--mute);font-size:14px}
+button{font:inherit;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+header button{background:transparent;color:#fff;border-color:#ffffff88;margin-top:8px}
+#days{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+#days button{flex:none;text-align:center;line-height:1.25;padding:8px 12px}
+#days small{display:block;font-size:13px}
+.trip:not([aria-pressed=true]){background:var(--trip)}
+svg{display:block;width:100%}svg text{fill:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top}
+th:first-child,td:first-child{text-align:left;width:25%}
+td b{display:block;font-size:17px}td span{color:var(--mute);font-size:13px;white-space:nowrap}
+#odds,#links{padding-left:20px;margin:8px 0}#links li{margin:10px 0}a{color:light-dark(#0b5d86,#7cc8ef)}#msg{padding:12px 0}#msg:empty{display:none}
+.err{color:var(--hot);font-weight:600}
+footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:480px){table{font-size:14px}th,td{padding:8px 2px}td b{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Champagny ski forecast</h1>
+<p id="stamp">Loading the latest forecasts…</p>
+<button id="reload">Refresh</button>
+</div></header>
+<main class="in">
+<div id="msg" role="status"></div>
+<div id="app" hidden>
+<h2 id="charthead">Temperature range</h2>
+<div class="bar" id="places"></div>
+<p class="mute">Line: middle forecast. Dark band: half of all runs. Pale band: 8 runs in 10. Shaded days: the trip.</p>
+<svg id="tchart" height="240" role="img" aria-label="Temperature range by day"></svg>
+<h3>New snow each day (cm, 6pm to 6pm)</h3>
+<svg id="schart" height="170" role="img" aria-label="Snowfall range by day"></svg>
+
+<h2>Day by day</h2>
+<div id="days"></div>
+<p id="conf"></p><p id="change" class="mute"></p>
+<h3>Champagny village, 1,250 m</h3>
+<table id="vill"></table>
+<h3>Plagne Centre, 1,970 m</h3>
+<table id="plag"></table>
+<h3>Chances at Plagne Centre</h3>
+<ul id="odds"></ul>
+<h3>Each weather service's single best forecast</h3>
+<p id="agree"></p>
+<p class="mute">Plagne Centre, 9am to 6pm. Météo-France's own model reaches about 4 days ahead, so it appears nearer the day. Google's figure is an average over about 5 km, not set to 1,970 m.</p>
+<table id="svc"></table>
+<h3>Check this day on other websites</h3>
+<ul id="links"></ul>
+</div>
+<footer class="mute">
+<p><b>How to read it.</b> Big figure: the middle of all runs. Small figures: 8 runs in 10 fall in this range, so 2 in 10 fall outside it.</p>
+<p><b>Snow</b> is what falls since the previous column; the 9am column covers from 6pm the evening before. In the village, snow counts only when that run is at or below 1.5°C there.</p>
+<p><b>Feels like</b> assumes 30 km/h of wind or skiing speed. <b>Fog</b> is the share of US model runs with visibility under 1 km. It is a rough guide.</p>
+<p><b>Weakest figures:</b> wind and fog. These models smooth out ridges and valleys, so exposed lifts will be windier. Check Météo-France and the avalanche bulletin before skiing.</p>
+<p>Runs: ECMWF (51), US GEFS (31), German ICON (40, first week only). Google is shown separately as a cross-check. Data: <a href="https://open-meteo.com/">Open-Meteo.com</a>, CC BY 4.0.</p>
+</footer>
+</main>
+<script>
+{
+/* ---- Settings: change these for another trip ---- */
+const TRIP=['2027-01-05','2027-01-12'];
+const PLACES={plagne:{name:'Plagne Centre',lat:45.507,lon:6.677,elev:1970},village:{name:'Champagny',lat:45.456,lon:6.693,elev:1250}};
+const ENS=[['ecmwf_ifs025',15],['gfs025',10],['icon_seamless',7]];
+const SVC=[['ecmwf_ifs','ECMWF (Europe)'],['meteofrance_seamless','Météo-France'],['icon_seamless','ICON (Germany)'],['gfs_seamless','GFS (US)'],['ukmo_seamless','Met Office (UK)']],GOOG='google_weathernext3_ensemble_mean',ROWS=[...SVC,[GOOG,'Google (WeatherNext)']];
+const SLOTS=[9,12,15,18],TZ='Europe/Paris',CACHE='champagny-wx-1',HIST='champagny-wx-hist';
+
+const $=i=>document.getElementById(i);
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
+const addDay=(d,n)=>{const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const label=(d,o)=>new Date(d+'T12:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...o});
+const q=(a,p)=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const i=(a.length-1)*p,l=Math.floor(i);return a[l]+(a[Math.min(l+1,a.length-1)]-a[l])*(i-l)};
+const share=(a,f)=>{a=a.filter(v=>v!=null);return a.length?Math.round(100*a.filter(f).length/a.length):null};
+const chill=t=>{const k=30**.16;return 13.12+.6215*t-11.37*k+.3965*t*k};
+const r0=v=>v==null?'–':String(Math.round(v)).replace(/^-0$/,'0').replace('-','−');
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+
+let S,place='plagne',day;
+
+async function get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
+  try{const r=await fetch(url,{signal:c.signal});const j=await r.json();if(!r.ok||j.error)throw Error(j.reason||r.status);return j}finally{clearTimeout(t)}}
+const url=(host,p,vars,models,from,to)=>`https://${host}?latitude=${p.lat}&longitude=${p.lon}&elevation=${p.elev}&hourly=${vars}&models=${models}&start_date=${from}&end_date=${to}&timezone=${encodeURIComponent(TZ)}`;
+
+/* One entry per run: {src, v:{variable:{'2027-01-06T09':value}}} */
+function members(j,src,vars){const out={};
+  for(const k in j.hourly){const m=k.match(/^(.+?)(?:_member(\d+))?$/);if(!vars.includes(m[1]))continue;
+    const o=out[m[2]||'00']??={src,v:{}},h=o.v[m[1]]={};j.hourly.time.forEach((t,i)=>{const x=j.hourly[k][i];if(x!=null)h[t.slice(0,13)]=x})}
+  return Object.values(out).filter(o=>Object.keys(o.v.temperature_2m||{}).length)}
+
+async function load(){
+  $('stamp').textContent='Loading the latest forecasts…';$('msg').textContent='';$('msg').className='';
+  const t=today(),end=TRIP[1]<t?addDay(t,7):TRIP[1],from=addDay(t,-1),runs={plagne:[],village:[]},svc={},fail=[];
+  const jobs=[];
+  for(const id in PLACES)for(const[m,reach]of ENS){
+    const vars=['temperature_2m','snowfall'];
+    if(id=='plagne')vars.push('cloud_cover','wind_speed_10m',...(m=='icon_seamless'?[]:['wind_gusts_10m']),...(m=='ecmwf_ifs025'?['cloud_cover_low']:[]),...(m=='gfs025'?['visibility']:[]));
+    const to=[end,addDay(t,reach-1)].sort()[0];
+    jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES[id],vars,m,from,to)).then(j=>runs[id].push(...members(j,m,vars))).catch(e=>fail.push(m+': '+e.message)))}
+  const to=[end,addDay(t,14)].sort()[0];
+  jobs.push(get(url('api.open-meteo.com/v1/forecast',PLACES.plagne,'temperature_2m,snowfall,cloud_cover,wind_gusts_10m',SVC.map(s=>s[0]),t,to)).then(j=>{for(const[s]of SVC){svc[s]={};for(const v of['temperature_2m','snowfall','cloud_cover','wind_gusts_10m']){const a=j.hourly[v+'_'+s];svc[s][v]={};a&&j.hourly.time.forEach((x,i)=>{if(a[i]!=null)svc[s][v][x.slice(0,13)]=a[i]})}}}).catch(e=>fail.push('services: '+e.message)));
+  jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES.plagne,'temperature_2m_p50,snowfall,cloud_cover',GOOG,t,to)).then(j=>{const g=svc[GOOG]={};for(const[a,b]of[['temperature_2m_p50','temperature_2m'],['snowfall','snowfall'],['cloud_cover','cloud_cover']]){g[b]={};j.hourly.time.forEach((x,i)=>{const v=j.hourly[a]?.[i];if(v!=null)g[b][x.slice(0,13)]=v})}}).catch(e=>fail.push('Google: '+e.message)));
+  await Promise.all(jobs);
+  if(!runs.plagne.length||!runs.village.length){
+    S=store(CACHE);$('msg').className='err';
+    $('msg').textContent=S?'Could not reach the forecast service. Showing the last saved forecast.':'Could not reach the forecast service. Check your connection, then tap Refresh. (Chat previews block live data, so open the page in a browser.)';
+    if(!S){$('stamp').textContent='No forecast loaded';return}
+  }else{
+    S={at:Date.now(),days:[],place:{},svc:{},fail};
+    for(let d=t;d<=end;d=addDay(d,1))S.days.push(d);
+    for(const id in runs)S.place[id]=Object.fromEntries(S.days.map(d=>[d,summary(runs[id],d,id)]));
+    for(const[s]of ROWS)S.svc[s]=Object.fromEntries(S.days.map(d=>[d,svcDay(svc[s],d)]));
+    store(CACHE,S);
+    const h=store(HIST)||{};h[t]=Object.fromEntries(S.days.map(d=>[d,{t:S.place.plagne[d]?.noon?.[2],s:S.place.plagne[d]?.snow?.[2]}]));
+    for(const k of Object.keys(h).sort().slice(0,-14))delete h[k];store(HIST,h);
+    if(fail.length){$('msg').className='err';$('msg').textContent='Some sources did not load, so ranges use fewer runs. Try Refresh.'}
+  }
+  $('stamp').textContent='Loaded '+new Date(S.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  if(!S.days.includes(day))day=S.days.find(d=>d>=addDay(TRIP[0],1))||S.days[0];
+  $('app').hidden=false;draw();
+}
+
+const five=a=>[.1,.25,.5,.75,.9].map(p=>q(a,p));
+/* Total snow in the hours after a up to and including b; null unless every hour is present */
+function snowSum(m,d,a,b,id){let s=0;for(let h=a+1;h<=b;h++){const dd=h<0?addDay(d,-1):d,k=dd+'T'+String((h+24)%24).padStart(2,'0'),x=m.v.snowfall?.[k];if(x==null)return null;if(id=='village'&&m.v.temperature_2m[k]>1.5)continue;s+=x}return s}
+function summary(runs,d,id){
+  const at=(v,h)=>runs.map(m=>m.v[v]?.[d+'T'+String(h).padStart(2,'0')]);
+  const ext=f=>runs.map(m=>{const a=[];for(let h=0;h<24;h++)a.push(m.v.temperature_2m[d+'T'+String(h).padStart(2,'0')]);return a.some(x=>x==null)?null:f(...a)});
+  const n=at('temperature_2m',12).filter(x=>x!=null).length;if(!n)return null;
+  const day=runs.map(m=>snowSum(m,d,-6,18,id));
+  const o={n,noon:five(at('temperature_2m',12)),min:five(ext(Math.min)),max:five(ext(Math.max)),snow:five(day),slots:SLOTS.map((h,i)=>{
+    const t=five(at('temperature_2m',h)),r={t,snow:five(runs.map(m=>snowSum(m,d,i?SLOTS[i-1]:-6,h,id)))};
+    if(id=='plagne'){r.feel=t.map(x=>x==null?null:chill(x));r.cloud=five(at('cloud_cover',h));r.low=five(at('cloud_cover_low',h));r.fog=share(at('visibility',h),x=>x<1000);r.wind=five(at('wind_speed_10m',h));r.gust=five(at('wind_gusts_10m',h))}
+    return r})};
+  if(id=='plagne')o.odds={sun:share(at('cloud_cover',12),x=>x<50),snow10:share(day,x=>x>=10),cold:share(at('temperature_2m',9),x=>chill(x)<=-27),gust:share(runs.map(m=>{const a=SLOTS.map(h=>m.v.wind_gusts_10m?.[d+'T'+String(h).padStart(2,'0')]).filter(x=>x!=null);return a.length?Math.max(...a):null}),x=>x>=50)};
+  return o}
+function svcDay(s,d){if(!s)return null;const g=(v,f,a=9,b=18)=>{const x=[];for(let h=a;h<=b;h++){const y=s[v]?.[d+'T'+String(h).padStart(2,'0')];if(y==null)return null;x.push(y)}return f(x)};
+  const mx=a=>Math.max(...a),mn=a=>Math.min(...a),sum=a=>a.reduce((p,c)=>p+c,0);
+  return{noon:g('temperature_2m',a=>a[0],12,12),lo:g('temperature_2m',mn),hi:g('temperature_2m',mx),snow:g('snowfall',sum,10),cloud:g('cloud_cover',a=>sum(a)/a.length),gust:g('wind_gusts_10m',mx)}}
+
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+function cell(p,u=''){const td=el('td');if(!p||p[2]==null){td.textContent='–';return td}td.append(el('b',r0(p[2])+u),el('span',r0(p[0])+' to '+r0(p[4])));return td}
+function table(id,rows){const T=$(id);T.replaceChildren();const h=el('tr');['','9am','12pm','3pm','6pm'].forEach(x=>h.append(el('th',x)));T.append(h);
+  for(const[n,f]of rows){const tr=el('tr');tr.append(el('td',n));for(let i=0;i<4;i++)tr.append(f(i));T.append(tr)}}
+
+function draw(){
+  $('places').replaceChildren(...Object.keys(PLACES).map(id=>{const b=el('button',PLACES[id].name+' '+PLACES[id].elev.toLocaleString('en-GB')+' m');b.setAttribute('aria-pressed',id==place);b.onclick=()=>{place=id;draw()};return b}));
+  $('charthead').textContent='Temperature range, '+PLACES[place].name;
+  const x0=$('days').scrollLeft;
+  $('days').replaceChildren(...S.days.map(d=>{const b=el('button',label(d,{weekday:'short'}),d>=TRIP[0]&&d<=TRIP[1]?'trip':'');b.append(el('small',label(d,{day:'numeric',month:'short'})));b.setAttribute('aria-pressed',d==day);b.onclick=()=>{day=d;draw()};return b}));
+  $('days').scrollLeft=x0;const sel=$('days').querySelector('[aria-pressed=true]');if(sel){const D=$('days'),l=sel.offsetLeft-D.offsetLeft;if(l<D.scrollLeft||l+sel.offsetWidth>D.scrollLeft+D.clientWidth)D.scrollLeft=l-40}
+  charts();
+  const V=S.place.village[day],P=S.place.plagne[day];
+  if(!V||!P){$('conf').textContent='No runs reach this day yet.';for(const i of['change','agree'])$(i).textContent='';for(const i of['vill','plag','odds','svc','links'])$(i).replaceChildren();return}
+  const w=P.noon[4]-P.noon[0],c=w<5?'Good':w<9?'Fair':'Low';
+  $('conf').textContent=`${label(day,{weekday:'long',day:'numeric',month:'long'})}: ${c.toLowerCase()} confidence. ${P.n} runs, spread over ${Math.round(w)}°C at midday.`;
+  const H=store(HIST)||{},prev=Object.keys(H).filter(k=>k<today()&&H[k][day]?.t!=null).sort().pop();
+  $('change').textContent=prev?`Since ${label(prev,{weekday:'short',day:'numeric',month:'short'})}: midday temperature ${dl(P.noon[2]-H[prev][day].t)}°C, snow ${dl(P.snow[2]-H[prev][day].s)} cm.`:'Open this page on another day and it will show how the forecast has moved.';
+  const pct=x=>el('td',x==null?'–':x+'%');
+  table('vill',[['Temp °C',i=>cell(V.slots[i].t)],['Snow cm',i=>cell(V.slots[i].snow)]]);mm('vill',V);
+  table('plag',[['Temp °C',i=>cell(P.slots[i].t)],['Feels like °C',i=>cell(P.slots[i].feel)],['Snow cm',i=>cell(P.slots[i].snow)],['Cloud %',i=>cell(P.slots[i].cloud)],['Low cloud %',i=>cell(P.slots[i].low)],['Fog chance',i=>pct(P.slots[i].fog)],['Wind km/h',i=>cell(P.slots[i].wind)],['Gusts km/h',i=>cell(P.slots[i].gust)]]);mm('plag',P);
+  const o=P.odds;$('odds').replaceChildren(...[['More sun than cloud at midday',o.sun],['10 cm or more of new snow',o.snow10],['Gusts of 50 km/h or more (lifts may close)',o.gust],['Feels like −27°C or colder at 9am (frostbite risk rises)',o.cold]].map(([n,v])=>el('li',`${n}: ${v==null?'not available':v+'%'}`)));
+  const T=$('svc');T.replaceChildren();const h=el('tr');['Service','Temp °C','Snow cm','Cloud %','Gust km/h'].forEach(x=>h.append(el('th',x)));T.append(h);
+  for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td','Not available for this day yet');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),el('td',r0(v.cloud)),el('td',r0(v.gust)));T.append(tr)}
+  const ns=ROWS.map(([s])=>S.svc[s]?.[day]?.noon).filter(x=>x!=null),a=Math.min(...ns),b=Math.max(...ns);
+  $('agree').textContent=ns.length<2?'Too few services reach this day to compare.':`At midday, ${ns.length} services range from ${r0(a)} to ${r0(b)}°C: ${b-a<=3?'good':b-a<=6?'fair':'poor'} agreement.`;
+  links()}
+/* Links appear only when that site reaches the chosen day */
+function links(){const i=Math.round((Date.parse(day)-Date.parse(today()))/864e5),P=PLACES.plagne,V=PLACES.village,L=[
+  [8,'Yr (Norway), Champagny',`https://www.yr.no/en/forecast/hourly-table/${V.lat},${V.lon}?i=${i}`,'opens on this day'],
+  [8,'Yr (Norway), Plagne Centre',`https://www.yr.no/en/forecast/hourly-table/${P.lat},${P.lon}?i=${i}`,'opens on this day'],
+  [13,'meteoblue (Switzerland), Champagny',`https://www.meteoblue.com/en/weather/14-days/${V.lat}N${V.lon}E${V.elev}`,'14 days, with its own confidence score'],
+  [13,'meteoblue (Switzerland), Plagne Centre',`https://www.meteoblue.com/en/weather/14-days/${P.lat}N${P.lon}E${P.elev}`,'14 days, with its own confidence score'],
+  [14,'Météo-France, Champagny','https://meteofrance.com/previsions-meteo-france/champagny-en-vanoise/73350','choose 7 jours or 15 jours'],
+  [7,'OnTheSnow, Champagny','https://www.onthesnow.co.uk/northern-alps/champagny-en-vanoise/weather','base, middle and summit'],
+  [5,'Snow-Forecast, La Plagne 2,250 m','https://www.snow-forecast.com/resorts/La-Plagne/6day/mid','6 days'],
+  [99,'Météo-France avalanche risk','https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche','check on the day'],
+  [14,'The raw figures behind this page',url('api.open-meteo.com/v1/forecast',P,'temperature_2m,snowfall,cloud_cover,wind_gusts_10m',SVC.map(s=>s[0]),day,day),'Open-Meteo, Plagne Centre']];
+  $('links').replaceChildren(...L.filter(l=>i>=0&&i<=l[0]).map(([,n,u,d])=>{const li=el('li'),a=el('a',n);a.href=u;a.target='_blank';a.rel='noopener';li.append(a,` (${d})`);return li}))}
+const dl=v=>v==null||isNaN(v)?'–':(v>=.5?'+':'')+r0(v);
+function mm(id,o){const tr=el('tr'),td=el('td');td.colSpan=4;td.style.textAlign='left';td.textContent=o.min[2]==null?'–':`Low ${r0(o.min[2])} (${r0(o.min[0])} to ${r0(o.min[4])}), high ${r0(o.max[2])} (${r0(o.max[0])} to ${r0(o.max[4])}). Snow ${r0(o.snow[2])} cm (${r0(o.snow[0])} to ${r0(o.snow[4])}).`;tr.append(el('td','Whole day'),td);$(id).append(tr)}
+
+const NS='http://www.w3.org/2000/svg';
+function add(s,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.append(e);return e}
+function frame(s,H,lo,hi,step){s.replaceChildren();const W=s.clientWidth,L=34,B=36,n=S.days.length,cw=(W-L)/n,y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
+  S.days.forEach((d,i)=>{if(d>=TRIP[0]&&d<=TRIP[1])add(s,'rect',{x:L+i*cw,y:8,width:cw+.5,height:H-B-8,style:'fill:var(--trip)'});
+    if(d==day)add(s,'rect',{x:L+i*cw+1,y:8,width:cw-2,height:H-B-8,style:'fill:none;stroke:var(--hot);stroke-width:2'})});
+  for(let v=lo;v<=hi;v+=step){add(s,'line',{x1:L,x2:W,y1:y(v),y2:y(v),style:`stroke:var(--${v==0?'mute':'line'})`});add(s,'text',{x:L-6,y:y(v)+4,'text-anchor':'end'},r0(v))}
+  S.days.forEach((d,i)=>{const x=L+(i+.5)*cw;add(s,'text',{x,y:H-20,'text-anchor':'middle'},label(d,{weekday:'narrow'}));add(s,'text',{x,y:H-4,'text-anchor':'middle'},+d.slice(8));
+    add(s,'rect',{x:L+i*cw,y:0,width:cw,height:H,style:'fill:transparent;cursor:pointer'}).onclick=()=>{day=d;draw()}});
+  return{L,cw,y}}
+function charts(){
+  const D=S.place[place],pts=[];S.days.forEach((d,i)=>D[d]?.slots.forEach((s,j)=>{if(s.t[2]!=null)pts.push([i+SLOTS[j]/24,s.t])}));
+  if(pts.length){const lo=Math.floor(Math.min(...pts.map(p=>p[1][0]))/5)*5,hi=Math.max(5,Math.ceil(Math.max(...pts.map(p=>p[1][4]))/5)*5),s=$('tchart'),f=frame(s,240,lo,hi,5);
+    const X=p=>f.L+p[0]*f.cw,area=(a,b)=>'M'+pts.map(p=>X(p)+','+f.y(p[1][a])).join('L')+'L'+[...pts].reverse().map(p=>X(p)+','+f.y(p[1][b])).join('L')+'Z',st='pointer-events:none;fill:var(--fan);';
+    add(s,'path',{d:area(0,4),style:st+'opacity:.25'});add(s,'path',{d:area(1,3),style:st+'opacity:.4'});
+    add(s,'path',{d:'M'+pts.map(p=>X(p)+','+f.y(p[1][2])).join('L'),style:'pointer-events:none;fill:none;stroke:var(--ink);stroke-width:2.5'})}
+  const sn=S.days.map(d=>D[d]?.snow),top=Math.max(10,...sn.map(a=>a?.[4]||0)),step=top>60?20:top>25?10:5,hi=Math.ceil(top/step)*step,s=$('schart'),f=frame(s,170,0,hi,step);
+  sn.forEach((a,i)=>{if(!a||a[2]==null)return;const x=f.L+(i+.5)*f.cw,w=Math.min(18,f.cw*.5);
+    add(s,'rect',{x:x-w/2,y:f.y(a[2]),width:w,height:f.y(0)-f.y(a[2]),style:'pointer-events:none;fill:var(--fan)'});
+    add(s,'line',{x1:x,x2:x,y1:f.y(a[0]),y2:f.y(a[4]),style:'pointer-events:none;stroke:var(--ink);stroke-width:2'})})}
+
+$('reload').onclick=load;
+let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tchart').clientWidth;if(S&&w&&w!=lastW){lastW=w;charts()}});ro.observe($('tchart'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()-S.at>3*36e5)load()});
+load();
+}
+</script>
+</body>
+</html>
