@@ -96,7 +96,9 @@ const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(
 
 let S,place='plagne',day;
 
-async function get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
+/* Retries twice: the free service sometimes refuses a request briefly */
+async function get(url){for(let n=0;;n++)try{return await once(url)}catch(e){if(n==2)throw e;await new Promise(r=>setTimeout(r,1500*(n+1)+Math.random()*700))}}
+async function once(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
   try{const r=await fetch(url,{signal:c.signal});const j=await r.json();if(!r.ok||j.error)throw Error(j.reason||r.status);return j}finally{clearTimeout(t)}}
 const url=(host,p,vars,models,from,to)=>`https://${host}?latitude=${p.lat}&longitude=${p.lon}&elevation=${p.elev}&hourly=${vars}&models=${models}&start_date=${from}&end_date=${to}&timezone=${encodeURIComponent(TZ)}`;
 
@@ -114,10 +116,10 @@ async function load(){
     const vars=['temperature_2m','snowfall'];
     if(id=='plagne')vars.push('cloud_cover','wind_speed_10m',...(m=='icon_seamless'?[]:['wind_gusts_10m']),...(m=='ecmwf_ifs025'?['cloud_cover_low']:[]),...(m=='gfs025'?['visibility']:[]));
     const to=[end,addDay(t,reach-1)].sort()[0];
-    jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES[id],vars,m,from,to)).then(j=>runs[id].push(...members(j,m,vars))).catch(e=>fail.push(m+': '+e.message)))}
+    jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES[id],vars,m,from,to)).then(j=>runs[id].push(...members(j,m,vars))).catch(e=>fail.push(`${m.split('_')[0].toUpperCase()} runs for ${PLACES[id].name}`)))}
   const to=[end,addDay(t,14)].sort()[0];
-  jobs.push(get(url('api.open-meteo.com/v1/forecast',PLACES.plagne,'temperature_2m,snowfall,cloud_cover,wind_gusts_10m',SVC.map(s=>s[0]),t,to)).then(j=>{for(const[s]of SVC){svc[s]={};for(const v of['temperature_2m','snowfall','cloud_cover','wind_gusts_10m']){const a=j.hourly[v+'_'+s];svc[s][v]={};a&&j.hourly.time.forEach((x,i)=>{if(a[i]!=null)svc[s][v][x.slice(0,13)]=a[i]})}}}).catch(e=>fail.push('services: '+e.message)));
-  jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES.plagne,'temperature_2m_p50,snowfall,cloud_cover',GOOG,t,to)).then(j=>{const g=svc[GOOG]={};for(const[a,b]of[['temperature_2m_p50','temperature_2m'],['snowfall','snowfall'],['cloud_cover','cloud_cover']]){g[b]={};j.hourly.time.forEach((x,i)=>{const v=j.hourly[a]?.[i];if(v!=null)g[b][x.slice(0,13)]=v})}}).catch(e=>fail.push('Google: '+e.message)));
+  jobs.push(get(url('api.open-meteo.com/v1/forecast',PLACES.plagne,'temperature_2m,snowfall,cloud_cover,wind_gusts_10m',SVC.map(s=>s[0]),t,to)).then(j=>{for(const[s]of SVC){svc[s]={};for(const v of['temperature_2m','snowfall','cloud_cover','wind_gusts_10m']){const a=j.hourly[v+'_'+s];svc[s][v]={};a&&j.hourly.time.forEach((x,i)=>{if(a[i]!=null)svc[s][v][x.slice(0,13)]=a[i]})}}}).catch(e=>fail.push('the weather-service comparison')));
+  jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES.plagne,'temperature_2m_p50,snowfall,cloud_cover',GOOG,t,to)).then(j=>{const g=svc[GOOG]={};for(const[a,b]of[['temperature_2m_p50','temperature_2m'],['snowfall','snowfall'],['cloud_cover','cloud_cover']]){g[b]={};j.hourly.time.forEach((x,i)=>{const v=j.hourly[a]?.[i];if(v!=null)g[b][x.slice(0,13)]=v})}}).catch(e=>fail.push('Google')));
   await Promise.all(jobs);
   if(!runs.plagne.length||!runs.village.length){
     S=store(CACHE);$('msg').className='err';
@@ -127,11 +129,11 @@ async function load(){
     S={at:Date.now(),days:[],place:{},svc:{},fail};
     for(let d=t;d<=end;d=addDay(d,1))S.days.push(d);
     for(const id in runs)S.place[id]=Object.fromEntries(S.days.map(d=>[d,summary(runs[id],d,id)]));
-    for(const[s]of ROWS)S.svc[s]=Object.fromEntries(S.days.map(d=>[d,svcDay(svc[s],d)]));
+    for(const[s]of ROWS)S.svc[s]=svc[s]?Object.fromEntries(S.days.map(d=>[d,svcDay(svc[s],d)])):null;
     store(CACHE,S);
     const h=store(HIST)||{};h[t]=Object.fromEntries(S.days.map(d=>[d,{t:S.place.plagne[d]?.noon?.[2],s:S.place.plagne[d]?.snow?.[2]}]));
     for(const k of Object.keys(h).sort().slice(0,-14))delete h[k];store(HIST,h);
-    if(fail.length){$('msg').className='err';$('msg').textContent='Some sources did not load, so ranges use fewer runs. Try Refresh.'}
+    if(fail.length){$('msg').className='err';$('msg').textContent='Did not load: '+fail.join(', ')+'. Everything else is up to date. Try Refresh in a minute.'}
   }
   $('stamp').textContent='Loaded '+new Date(S.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(!S.days.includes(day))day=S.days.find(d=>d>=addDay(TRIP[0],1))||S.days[0];
@@ -179,7 +181,7 @@ function draw(){
   table('plag',[['Temp °C',i=>cell(P.slots[i].t)],['Feels like °C',i=>cell(P.slots[i].feel)],['Snow cm',i=>cell(P.slots[i].snow)],['Cloud %',i=>cell(P.slots[i].cloud)],['Low cloud %',i=>cell(P.slots[i].low)],['Fog chance',i=>pct(P.slots[i].fog)],['Wind km/h',i=>cell(P.slots[i].wind)],['Gusts km/h',i=>cell(P.slots[i].gust)]]);mm('plag',P);
   const o=P.odds;$('odds').replaceChildren(...[['More sun than cloud at midday',o.sun],['10 cm or more of new snow',o.snow10],['Gusts of 50 km/h or more (lifts may close)',o.gust],['Feels like −27°C or colder at 9am (frostbite risk rises)',o.cold]].map(([n,v])=>el('li',`${n}: ${v==null?'not available':v+'%'}`)));
   const T=$('svc');T.replaceChildren();const h=el('tr');['Service','Temp °C','Snow cm','Cloud %','Gust km/h'].forEach(x=>h.append(el('th',x)));T.append(h);
-  for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td','Not available for this day yet');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),el('td',r0(v.cloud)),el('td',r0(v.gust)));T.append(tr)}
+  for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td',S.svc[s]?'Not available for this day yet':'Did not load. Try Refresh.');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),el('td',r0(v.cloud)),el('td',r0(v.gust)));T.append(tr)}
   const ns=ROWS.map(([s])=>S.svc[s]?.[day]?.noon).filter(x=>x!=null),a=Math.min(...ns),b=Math.max(...ns);
   $('agree').textContent=ns.length<2?'Too few services reach this day to compare.':`At midday, ${ns.length} services range from ${r0(a)} to ${r0(b)}°C: ${b-a<=3?'good':b-a<=6?'fair':'poor'} agreement.`;
   links()}
