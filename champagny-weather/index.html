@@ -6,12 +6,13 @@
 <title>Champagny ski forecast</title>
 <link rel="icon" href="../assets/icons/champagny-weather.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a26);--ink:light-dark(#12283a,#eaf3f9);--mute:light-dark(#516575,#a3b8c7);--line:light-dark(#d5e0e8,#29404f);--band:light-dark(#0b5d86,#0b4a6b);--fan:light-dark(#2b8fc0,#5bb8e5);--hot:light-dark(#c2410c,#ff9a62);--trip:light-dark(#eaf5fb,#122b3d)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a26);--ink:light-dark(#12283a,#eaf3f9);--mute:light-dark(#516575,#a3b8c7);--line:light-dark(#d5e0e8,#29404f);--band:light-dark(#0b5d86,#0b4a6b);--fan:light-dark(#2b8fc0,#5bb8e5);--hot:light-dark(#c2410c,#ff9a62);--trip:light-dark(#eaf5fb,#122b3d);--wet:light-dark(#1479b8,#8fd3ff);--sun:#f7a600}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .in{max-width:900px;margin:auto;padding:0 16px}
 header{background:var(--band);color:#fff;padding:20px 0}
 h1{font-size:30px;line-height:1.1;margin:0 0 6px}
+#ver{font-size:14px;font-weight:400;white-space:nowrap}
 h2{font-size:21px;line-height:1.2;margin:30px 0 6px}
 h3{font-size:17px;margin:20px 0 4px}
 p{margin:4px 0;max-width:68ch}.mute{color:var(--mute);font-size:14px}
@@ -25,21 +26,25 @@ header button{background:transparent;color:#fff;border-color:#ffffff88;margin-to
 #days button{flex:none;text-align:center;line-height:1.2;padding:5px 10px}
 #days small{display:block;font-size:13px}
 .trip:not([aria-pressed=true]){background:var(--trip)}
-svg{display:block;width:100%}svg text{fill:var(--mute);font-size:13px}
+svg{display:block;width:100%}
+.ic{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wx .ic{display:block;width:34px;height:34px;margin:0 auto}td.wx span{white-space:normal;line-height:1.2;display:block}
+#days .ic{display:block;width:30px;height:30px;margin:0 auto}#days [aria-pressed=true]{--wet:#fff}
+.ic .s{stroke:var(--sun);fill:var(--sun)}.ic .l{fill:light-dark(#e3ebf1,#b9c8d4)}.ic .d{fill:light-dark(#66788a,#5d6f7e)}.ic .w{stroke:var(--wet);stroke-width:1.8}.ic .f{fill:var(--wet);stroke:none}.ic .h{stroke:var(--hot);stroke-width:2}.ic .hf{fill:var(--hot);stroke:none}svg text{fill:var(--mute);font-size:13px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
 th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top}
 th:first-child,td:first-child{text-align:left;width:25%}
 td b{display:block;font-size:17px}td span{color:var(--mute);font-size:13px;white-space:nowrap}
 #odds,#links{padding-left:20px;margin:8px 0}#links li{margin:10px 0}a{color:light-dark(#0b5d86,#7cc8ef)}#msg{padding:12px 0}#msg:empty{display:none}
 .err{color:var(--hot);font-weight:600}
-h2,h3{scroll-margin-top:76px}.top{display:inline-block;padding:10px 0;font-size:14px}
+h2,h3{scroll-margin-top:106px}.top{display:inline-block;padding:10px 0;font-size:14px}
 footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:480px){table{font-size:14px}th,td{padding:8px 2px}td b{font-size:16px}}
 </style>
 </head>
 <body>
 <header><div class="in">
-<h1>Champagny ski forecast</h1>
+<h1>Champagny ski forecast <small id="ver"></small></h1>
 <p id="stamp">Loading the latest forecasts…</p>
 <button id="reload">Refresh</button>
 </div></header>
@@ -74,6 +79,8 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 </div>
 <footer class="mute">
 <p><b>How to read it.</b> Big figure: the middle of all runs. Small figures: 8 runs in 10 fall in this range, so 2 in 10 fall outside it.</p>
+<p><b>Weather icons</b> show the likeliest conditions. In the day buttons: Plagne Centre, 6am to 6pm. In the tables: the 3 hours up to that time. Snow or rain means at least half the runs have it; “maybe” means at least a quarter. Otherwise the middle cloud figure decides: sunny under 25%, part cloud under 60%, light cloud under 90%, dark cloud above that.</p>
+<p><b>Other icons:</b> more snowflakes mean more snow. Orange wind lines mean 40 km/h or more of wind, or gusts of 50 or more. The direction arrow points the way the wind is blowing, and the letters say where it comes from; “% agree” is the share of runs within 45° of that, and “Varies” means under half. A mountain hidden by cloud means 50% low cloud or more.</p>
 <p><b>Snow</b> is what falls since the previous column; the 9am column covers from 6pm the evening before. In the village, snow counts only when that run is at or below 1.5°C there.</p>
 <p><b>Feels like</b> assumes 30 km/h of wind or skiing speed. <b>Fog</b> is the share of US model runs with visibility under 1 km. It is a rough guide.</p>
 <p><b>Weakest figures:</b> wind and fog. These models smooth out ridges and valleys, so exposed lifts will be windier. Check Météo-France and the avalanche bulletin before skiing.</p>
@@ -82,6 +89,7 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 </main>
 <script>
 {
+const VERSION='1.3'; /* Raise this with each change */
 /* ---- Settings: change these for another trip ---- */
 const TRIP=['2027-01-05','2027-01-12'];
 const PLACES={plagne:{name:'Plagne Centre',lat:45.507,lon:6.677,elev:1970},village:{name:'Champagny',lat:45.456,lon:6.693,elev:1250}};
@@ -118,8 +126,8 @@ async function load(){
   const t=today(),end=TRIP[1]<t?addDay(t,7):TRIP[1],from=addDay(t,-1),runs={plagne:[],village:[]},svc={},fail=[];
   const jobs=[];
   for(const id in PLACES)for(const[m,reach]of ENS){
-    const vars=['temperature_2m','snowfall'];
-    if(id=='plagne')vars.push('cloud_cover','wind_speed_10m',...(m=='icon_seamless'?[]:['wind_gusts_10m']),...(m=='ecmwf_ifs025'?['cloud_cover_low']:[]),...(m=='gfs025'?['visibility']:[]));
+    const vars=['temperature_2m','snowfall','precipitation','cloud_cover'];
+    if(id=='plagne')vars.push('wind_speed_10m','wind_direction_10m',...(m=='icon_seamless'?[]:['wind_gusts_10m']),...(m=='ecmwf_ifs025'?['cloud_cover_low']:[]),...(m=='gfs025'?['visibility']:[]));
     const to=[end,addDay(t,reach-1)].sort()[0];
     jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES[id],vars,m,from,to)).then(j=>runs[id].push(...members(j,m,vars))).catch(e=>fail.push(`${m.split('_')[0].toUpperCase()} runs for ${PLACES[id].name}`)))}
   const to=[end,addDay(t,14)].sort()[0];
@@ -148,15 +156,30 @@ async function load(){
 const five=a=>[.1,.25,.5,.75,.9].map(p=>q(a,p));
 /* Total snow in the hours after a up to and including b; null unless every hour is present */
 function snowSum(m,d,a,b,id){let s=0;for(let h=a+1;h<=b;h++){const dd=h<0?addDay(d,-1):d,k=dd+'T'+String((h+24)%24).padStart(2,'0'),x=m.v.snowfall?.[k];if(x==null)return null;if(id=='village'&&m.v.temperature_2m[k]>1.5)continue;s+=x}return s}
+/* Rain in mm: all precipitation, less the snow counted above (1 cm of snow is 10/7 mm of water) */
+function rainSum(m,d,a,b,id){const s=snowSum(m,d,a,b,id);if(s==null)return null;let p=0;for(let h=a+1;h<=b;h++){const x=m.v.precipitation?.[d+'T'+String(h).padStart(2,'0')];if(x==null)return null;p+=x}return Math.max(0,p-s*10/7)}
+/* Picks the weather icon. Half the runs wet: snow or rain. A quarter: "maybe". Otherwise the middle cloud figure decides. */
+function weather(runs,d,a,b,id,cloud,fog,least,heavy){
+  const w=runs.map(m=>[snowSum(m,d,a,b,id),rainSum(m,d,a,b,id)]).filter(x=>x[0]!=null&&x[1]!=null);if(cloud==null||!w.length)return null;
+  const sn=w.filter(x=>x[0]>=least).length,wet=w.filter(x=>x[0]>=least||x[1]>=least).length,part=wet/w.length,k=sn/wet;
+  if(part>=.5)return k>=.67?(q(w.map(x=>x[0]),.5)>=heavy?'heavy':'snow'):k<=.33?'rain':'mixed';
+  if(fog>=50)return'fog';
+  if(part>=.25)return k>=.5?'snowq':'rainq';
+  return sky(cloud)}
+/* Average direction the wind comes from, and the share of runs within 45 degrees of it */
+function bearing(a){a=a.filter(x=>x!=null);if(!a.length)return null;const R=Math.PI/180,x=a.reduce((s,d)=>s+Math.cos(d*R),0),y=a.reduce((s,d)=>s+Math.sin(d*R),0),m=(Math.atan2(y,x)/R+360)%360;
+  return[m,share(a,d=>Math.abs((d-m+540)%360-180)<=45)]}
+const sky=c=>c==null?null:c<25?'sun':c<60?'part':c<90?'cloud':'dark';
 function summary(runs,d,id){
   const at=(v,h)=>runs.map(m=>m.v[v]?.[d+'T'+String(h).padStart(2,'0')]);
   const ext=f=>runs.map(m=>{const a=[];for(let h=0;h<24;h++)a.push(m.v.temperature_2m[d+'T'+String(h).padStart(2,'0')]);return a.some(x=>x==null)?null:f(...a)});
   const n=at('temperature_2m',12).filter(x=>x!=null).length;if(!n)return null;
   const day=runs.map(m=>snowSum(m,d,-6,18,id));
   const o={n,noon:five(at('temperature_2m',12)),min:five(ext(Math.min)),max:five(ext(Math.max)),snow:five(day),slots:SLOTS.map((h,i)=>{
-    const t=five(at('temperature_2m',h)),r={t,snow:five(runs.map(m=>snowSum(m,d,i?SLOTS[i-1]:-6,h,id)))};
-    if(id=='plagne'){r.feel=t.map(x=>x==null?null:chill(x));r.cloud=five(at('cloud_cover',h));r.low=five(at('cloud_cover_low',h));r.fog=share(at('visibility',h),x=>x<1000);r.wind=five(at('wind_speed_10m',h));r.gust=five(at('wind_gusts_10m',h))}
-    return r})};
+    const t=five(at('temperature_2m',h)),r={t,snow:five(runs.map(m=>snowSum(m,d,i?SLOTS[i-1]:-6,h,id))),cloud:five(at('cloud_cover',h))};
+    if(id=='plagne'){r.feel=t.map(x=>x==null?null:chill(x));r.low=five(at('cloud_cover_low',h));r.fog=share(at('visibility',h),x=>x<1000);r.wind=five(at('wind_speed_10m',h));r.gust=five(at('wind_gusts_10m',h));r.dir=bearing(at('wind_direction_10m',h))}
+    r.wx=weather(runs,d,h-3,h,id,r.cloud[2],r.fog,.5,3);return r})};
+  o.wx=weather(runs,d,6,18,id,q(runs.map(m=>{const a=SLOTS.map(h=>m.v.cloud_cover?.[d+'T'+String(h).padStart(2,'0')]);return a.some(x=>x==null)?null:a.reduce((x,y)=>x+y)/4}),.5),null,1,10);
   if(id=='plagne')o.odds={sun:share(at('cloud_cover',12),x=>x<50),snow10:share(day,x=>x>=10),cold:share(at('temperature_2m',9),x=>chill(x)<=-27),gust:share(runs.map(m=>{const a=SLOTS.map(h=>m.v.wind_gusts_10m?.[d+'T'+String(h).padStart(2,'0')]).filter(x=>x!=null);return a.length?Math.max(...a):null}),x=>x>=50)};
   return o}
 function svcDay(s,d){if(!s)return null;const g=(v,f,a=9,b=18)=>{const x=[];for(let h=a;h<=b;h++){const y=s[v]?.[d+'T'+String(h).padStart(2,'0')];if(y==null)return null;x.push(y)}return f(x)};
@@ -164,15 +187,35 @@ function svcDay(s,d){if(!s)return null;const g=(v,f,a=9,b=18)=>{const x=[];for(l
   return{noon:g('temperature_2m',a=>a[0],12,12),lo:g('temperature_2m',mn),hi:g('temperature_2m',mx),snow:g('snowfall',sum,10),cloud:g('cloud_cover',a=>sum(a)/a.length),gust:g('wind_gusts_10m',mx)}}
 
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
-function cell(p,u=''){const td=el('td');if(!p||p[2]==null){td.textContent='–';return td}td.append(el('b',r0(p[2])+u),el('span',r0(p[0])+' to '+r0(p[4])));return td}
+/* ---- Icons, drawn on a 24 by 24 grid ---- */
+const CL=(c,y=0)=>`<path class="${c}" transform="translate(0 ${y})" d="M7 19h10.2a3.9 3.9 0 0 0 .5-7.8A6 6 0 0 0 6.200 11 4 4 0 0 0 7 19z"/>`,
+  FL=(x,y,z=2.200)=>`<path class="w" d="M${x-z} ${y}h${2*z}M${x-z/2} ${y-z*.87}l${z} ${z*1.74}M${x+z/2} ${y-z*.87}l${-z} ${z*1.74}"/>`,
+  DR=x=>`<path class="w" d="M${x} 17.500l-1.300 4"/>`,
+  WI=(n,c='')=>['M3 9h10a2.500 2.500 0 1 0-2.500-2.500','M3 13h15a2.800 2.800 0 1 1-2.800 2.800','M3 17h7a2 2 0 1 1-2 2'].slice(0,n).map(d=>`<path class="${c}" d="${d}"/>`).join(''),
+  TH=(y,c)=>`<path d="M9.500 14V5a2.500 2.500 0 0 1 5 0v9a4.500 4.500 0 1 1-5 0z"/><circle class="${c}" cx="12" cy="17.700" r="2.600"/><rect class="${c}" x="11" y="${y}" width="2" height="${17-y}"/>`;
+const ICONS={sun:['Sunny','<circle class="s" cx="12" cy="12" r="4.500"/><path class="s" d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M19 5l-1.700 1.700M6.700 17.300 5 19"/>'],
+  part:['Part cloud','<circle class="s" cx="15.500" cy="8" r="3.800"/><path class="s" d="M15.500 1v1.500M22.500 8H21M20.500 3l-1 1M10.500 3l1 1"/>'+CL('l',1.500)],
+  cloud:['Light cloud',CL('l',-1)],dark:['Dark cloud',CL('d',-1)],
+  snowq:['Snow maybe',CL('l',-4)+FL(12,19.500)],snow:['Snow',CL('l',-4)+FL(8,19)+FL(16,19)],heavy:['Heavy snow',CL('d',-5)+FL(5.500,18)+FL(12,20.500)+FL(18.500,18)],
+  rainq:['Rain maybe',CL('l',-4)+DR(12.500)],rain:['Rain',CL('d',-4)+DR(8)+DR(12.500)+DR(17)],mixed:['Rain or snow',CL('d',-4)+DR(8.500)+FL(15.500,19)],
+  fog:['Fog',CL('l',-5)+'<path d="M4 17.500h16M7 21h10"/>'],mist:['','<path d="M4 7h12M8 11h12M4 15h12M8 19h10"/>'],
+  hill:['','<path d="M2 20 9 7l4 7 2.500-4L22 20z"/>'],hidden:['','<path d="M2 21 9 8l4 7 2.500-4L22 21z"/><path class="d" d="M6 12h11.500a3 3 0 0 0 0-6A5 5 0 0 0 8 5a3.500 3.500 0 0 0-2 7z"/>'],
+  f1:['',FL(12,12,5)],f2:['',FL(7,8,4)+FL(16.500,16,4)],f3:['',FL(6.500,7,3.800)+FL(17.500,9,3.800)+FL(10.500,18,3.800)],
+  arrow:['','<path style="stroke-width:2.200" d="M12 21V3.500M5.500 10 12 3.500l6.500 6.500"/>'],w1:['',WI(1)],w2:['',WI(2)],w3:['',WI(3,'h')],mild:['',TH(8,'hf')],cold:['',TH(11,'f')],bitter:['',TH(14.500,'f')]};
+function icon(k){if(!ICONS[k])return'';const t=el('span');t.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k][1]}</svg>`;return t.firstChild}
+const SNOW=v=>v<.5?null:v<5?'f1':v<15?'f2':'f3',WIND=(a,b)=>v=>v<a?'w1':v<b?'w2':'w3',TEMP=v=>v>0?'mild':v>-15?'cold':'bitter',LOW=v=>v<50?'hill':'hidden';
+/* The arrow points the way the wind is blowing: a wind from the north points down */
+function wind(d){const td=el('td');if(!d){td.textContent='–';return td}const b=el('b');if(d[1]<50)b.textContent='Varies';else{const i=icon('arrow');i.style.transform=`rotate(${d[0]+180}deg)`;b.append(i,['N','NE','E','SE','S','SW','W','NW'][Math.round(d[0]/45)%8])}td.append(b,el('span',d[1]+'%'));return td}
+function wx(k){const td=el('td',null,'wx');if(!ICONS[k])td.textContent='–';else td.append(icon(k),el('span',ICONS[k][0]));return td}
+function cell(p,pick){const td=el('td');if(!p||p[2]==null){td.textContent='–';return td}const b=el('b');b.append(pick?icon(pick(p[2])):'',r0(p[2]));td.append(b,el('span',r0(p[0])+' to '+r0(p[4])));return td}
 function table(id,rows){const T=$(id);T.replaceChildren();const h=el('tr');['','9am','12pm','3pm','6pm'].forEach(x=>h.append(el('th',x)));T.append(h);
-  for(const[n,f,g]of rows){const tr=el('tr'),td=el('td'),a=el('a',n);a.href='#g-'+g;if(g=='temp'||g=='snow')a.onclick=()=>{place=id=='vill'?'village':'plagne';draw()};td.append(a);tr.append(td);for(let i=0;i<4;i++)tr.append(f(i));T.append(tr)}}
+  for(const[n,f,g]of rows){const tr=el('tr'),td=el('td'),a=g?el('a',n):document.createTextNode(n);if(g)a.href='#g-'+g;if(g=='temp'||g=='snow')a.onclick=()=>{place=id=='vill'?'village':'plagne';draw()};td.append(a);tr.append(td);for(let i=0;i<4;i++)tr.append(f(i));T.append(tr)}}
 
 function draw(){
   $('places').replaceChildren(...Object.keys(PLACES).map(id=>{const b=el('button',PLACES[id].name+' '+PLACES[id].elev.toLocaleString('en-GB')+' m');b.setAttribute('aria-pressed',id==place);b.onclick=()=>{place=id;draw()};return b}));
   $('g-temp').textContent='Temperature range, '+PLACES[place].name;
   const x0=$('days').scrollLeft;
-  $('days').replaceChildren(...S.days.map(d=>{const b=el('button',label(d,{weekday:'short'}),d>=TRIP[0]&&d<=TRIP[1]?'trip':'');b.append(el('small',label(d,{day:'numeric',month:'short'})));b.setAttribute('aria-pressed',d==day);b.onclick=()=>{day=d;draw()};return b}));
+  $('days').replaceChildren(...S.days.map(d=>{const b=el('button',label(d,{weekday:'short'}),d>=TRIP[0]&&d<=TRIP[1]?'trip':'');const w=S.place.plagne[d]?.wx;if(w){b.append(icon(w));b.title=ICONS[w][0]+' at Plagne Centre'}b.append(el('small',label(d,{day:'numeric',month:'short'})));b.setAttribute('aria-pressed',d==day);b.onclick=()=>{day=d;draw()};return b}));
   $('days').scrollLeft=x0;const sel=$('days').querySelector('[aria-pressed=true]');if(sel){const D=$('days'),l=sel.offsetLeft-D.offsetLeft;if(l<D.scrollLeft||l+sel.offsetWidth>D.scrollLeft+D.clientWidth)D.scrollLeft=l-40}
   charts();
   const V=S.place.village[day],P=S.place.plagne[day];
@@ -181,12 +224,12 @@ function draw(){
   $('conf').textContent=`${label(day,{weekday:'long',day:'numeric',month:'long'})}: ${c.toLowerCase()} confidence. ${P.n} runs, spread over ${Math.round(w)}°C at midday.`;
   const H=store(HIST)||{},prev=Object.keys(H).filter(k=>k<today()&&H[k][day]?.t!=null).sort().pop();
   $('change').textContent=prev?`Since ${label(prev,{weekday:'short',day:'numeric',month:'short'})}: midday temperature ${dl(P.noon[2]-H[prev][day].t)}°C, snow ${dl(P.snow[2]-H[prev][day].s)} cm.`:'Open this page on another day and it will show how the forecast has moved.';
-  const pct=x=>el('td',x==null?'–':x+'%');
-  table('vill',[['Temp °C',i=>cell(V.slots[i].t),'temp'],['Snow cm',i=>cell(V.slots[i].snow),'snow']]);mm('vill',V);
-  table('plag',[['Temp °C',i=>cell(P.slots[i].t),'temp'],['Feels like °C',i=>cell(P.slots[i].feel),'feel'],['Snow cm',i=>cell(P.slots[i].snow),'snow'],['Cloud %',i=>cell(P.slots[i].cloud),'cloud'],['Low cloud %',i=>cell(P.slots[i].low),'low'],['Fog chance',i=>pct(P.slots[i].fog),'fog'],['Wind km/h',i=>cell(P.slots[i].wind),'wind'],['Gusts km/h',i=>cell(P.slots[i].gust),'gust']]);mm('plag',P);
+  const pct=x=>{const td=el('td');td.append(x>=20?icon('mist'):'',x==null?'–':x+'%');return td};
+  table('vill',[['Weather',i=>wx(V.slots[i].wx)],['Temp °C',i=>cell(V.slots[i].t,TEMP),'temp'],['Snow cm',i=>cell(V.slots[i].snow,SNOW),'snow']]);mm('vill',V);
+  table('plag',[['Weather',i=>wx(P.slots[i].wx)],['Temp °C',i=>cell(P.slots[i].t,TEMP),'temp'],['Feels like °C',i=>cell(P.slots[i].feel,TEMP),'feel'],['Snow cm',i=>cell(P.slots[i].snow,SNOW),'snow'],['Cloud %',i=>cell(P.slots[i].cloud,sky),'cloud'],['Low cloud %',i=>cell(P.slots[i].low,LOW),'low'],['Fog chance',i=>pct(P.slots[i].fog),'fog'],['Wind km/h',i=>cell(P.slots[i].wind,WIND(20,40)),'wind'],['Wind from, % agree',i=>wind(P.slots[i].dir)],['Gusts km/h',i=>cell(P.slots[i].gust,WIND(30,50)),'gust']]);mm('plag',P);
   const o=P.odds;$('odds').replaceChildren(...[['More sun than cloud at midday',o.sun],['10 cm or more of new snow',o.snow10],['Gusts of 50 km/h or more (lifts may close)',o.gust],['Feels like −27°C or colder at 9am (frostbite risk rises)',o.cold]].map(([n,v])=>el('li',`${n}: ${v==null?'not available':v+'%'}`)));
-  const T=$('svc');T.replaceChildren();const h=el('tr');['Service','Temp °C','Snow cm','Cloud %','Gust km/h'].forEach(x=>h.append(el('th',x)));T.append(h);
-  for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td',S.svc[s]?'Not available for this day yet':'Did not load. Try Refresh.');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),el('td',r0(v.cloud)),el('td',r0(v.gust)));T.append(tr)}
+  const cloudy=c=>{const td=el('td');td.append(icon(sky(c)),r0(c));return td};const T=$('svc');T.replaceChildren();const h=el('tr');['Service','Temp °C','Snow cm','Cloud %','Gust km/h'].forEach(x=>h.append(el('th',x)));T.append(h);
+  for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td',S.svc[s]?'Not available for this day yet':'Did not load. Try Refresh.');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),cloudy(v.cloud),el('td',r0(v.gust)));T.append(tr)}
   const ns=ROWS.map(([s])=>S.svc[s]?.[day]?.noon).filter(x=>x!=null),a=Math.min(...ns),b=Math.max(...ns);
   $('agree').textContent=ns.length<2?'Too few services reach this day to compare.':`At midday, ${ns.length} services range from ${r0(a)} to ${r0(b)}°C: ${b-a<=3?'good':b-a<=6?'fair':'poor'} agreement.`;
   links()}
@@ -234,7 +277,7 @@ function charts(){
   for(const[k,,,step,fix,mark]of MORE){const p=points(S.place.plagne,k),v=$('c-'+k);if(!p.length){v.replaceChildren();add(v,'text',{x:0,y:24},'Did not load. Try Refresh.');continue}
     const[lo,hi]=fix||(k=='feel'?span(p,step):[0,Math.max(step*2,span(p,step)[1])]);fan(v,200,p,lo,hi,step,mark)}}
 
-$('reload').onclick=load;
+$('ver').textContent='v'+VERSION;$('reload').onclick=load;
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tchart').clientWidth;if(S&&w&&w!=lastW){lastW=w;charts()}});ro.observe($('tchart'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()-S.at>3*36e5)load()});
 load();
