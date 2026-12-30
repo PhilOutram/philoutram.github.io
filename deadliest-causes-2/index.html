@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deadliest Causes 2</title>
+<meta name="description" content="Rank all the causes by annual deaths, then check your answers.">
+<meta name="theme-color" content="#06293f">
+<link rel="icon" type="image/svg+xml" href="../assets/icons/deadliest-causes.svg">
+<style>
+  :root {
+    --bg: #06293f; --panel: #0d4059; --line: #6fb3c8; --text: #f2fafc; --dim: #a9d0dc;
+    --tag: #ffe3a3; --ink: #06222f; --bad: #ff2f55;
+    --carrier: #1fcdb8; --animal: #6fb9ff; --other: #d6f7dc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: 900px; margin: 0 auto;
+    padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+    color: var(--text);
+    font: 15px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html { background: linear-gradient(#0d5c78, #06293f 65%, #041c2e) fixed var(--bg); }
+  button { font: inherit; color: inherit; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  h1 { font-size: 18px; margin: 0; flex: 1 1 auto; letter-spacing: -.01em; }
+  h1 small { font-size: 11px; font-weight: 400; color: var(--dim); letter-spacing: 0; }
+  .stats { display: flex; gap: 14px; margin: 0; font-size: 13px; color: var(--dim); order: 3; }
+  .stats b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .controls { display: flex; gap: 6px; }
+  .controls button {
+    min-height: 36px; min-width: 40px; padding: 0 11px; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  }
+
+  main { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .chart { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; position: relative; isolation: isolate; }
+  /* Sits in the space beside the short bars, behind everything. */
+  .shark { position: absolute; z-index: -1; right: -4px; bottom: 3%; width: 78%; fill: #8fd3e6; opacity: .2; pointer-events: none; }
+  .caption { margin: 0 0 4px; font-size: 14px; font-weight: 650; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; }
+  .caption small { font-size: 11px; font-weight: 400; color: var(--dim); }
+  #bars { flex: 1; display: flex; flex-direction: column; max-height: 720px; }
+
+  /* The whole row is the target, so the short bars are as easy to hit as the long ones. */
+  .row {
+    flex: 1 1 0; min-height: 19px; width: 100%; padding: 1px 0;
+    display: flex; align-items: stretch; gap: 8px;
+    background: none; border: 0; border-radius: 5px; text-align: left; cursor: pointer;
+  }
+  .row .num {
+    flex: 0 0 58px; align-self: center; text-align: right;
+    font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums;
+  }
+  .row .track { flex: 1; min-width: 0; display: flex; }
+  .row .bar {
+    width: var(--w); min-width: 84px; display: flex; align-items: center; gap: 5px;
+    padding: 0 7px; border: 1.5px dashed var(--line); border-radius: 4px; background: #b5e6f22e;
+    font-size: 13px; font-weight: 650; white-space: nowrap; line-height: 1;
+  }
+  .row .bar small { font-weight: 400; font-size: 11px; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .row.over { background: #ffffff1f; }
+  .row.over .bar { border: 1.5px solid var(--tag); background: #ffe3a366; }
+  .row.full .bar {
+    border: 0; color: var(--ink); background: var(--tag); cursor: grab;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .row.over.full .bar { background: #fff; }
+  .row.picked .bar { background: #fff; box-shadow: 0 0 0 3px var(--other); }
+  .row.lifted .bar { opacity: .35; }
+
+  #bank { flex: none; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; justify-content: center; }
+
+  /* Causes are luggage-style tags with a punched hole. */
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px; min-height: 34px;
+    padding: 3px 10px 3px 7px; border: 0; border-radius: 12px 5px 5px 12px;
+    background: var(--tag); color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.05;
+    text-align: left; cursor: grab;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--bg); flex: none; }
+  .tag .e { font-size: 17px; }
+  .tag small { display: block; font-weight: 400; font-size: 11px; }
+  .tag.picked { background: #fff; box-shadow: 0 0 0 3px var(--other); }
+  .tag.lifted { opacity: .3; }
+  .ghost {
+    position: fixed; left: 0; top: 0; z-index: 10; margin: 0; pointer-events: none;
+    box-shadow: 0 6px 18px #0009;
+  }
+  .ghost.home { transition: transform .22s ease-out; }
+
+  #result { display: none; padding: 12px 14px; background: var(--panel); border-radius: 10px; }
+  #dock { flex: none; }
+  #result h2 { margin: 0 0 4px; font-size: 20px; }
+  #result p { margin: 0 0 8px; }
+  #ready { display: none; text-align: center; padding: 6px 0; }
+  #ready p { margin: 0 0 9px; font-size: 14px; color: var(--dim); }
+  #check, #again {
+    min-height: 46px; padding: 0 24px; border: 0; border-radius: 8px;
+    background: var(--tag); color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .allplaced #ready { display: block; }
+  .checked #ready { display: none; }
+  .scored #result { display: block; }
+
+  /* After checking: the player's answer on the left, the real one on the right. */
+  #heads { display: none; font-size: 13px; font-weight: 650; gap: 6px; margin: 0 0 3px; padding-left: 77px; }
+  #heads span { flex: 1; }
+  .checked #heads { display: flex; }
+  .checked .caption { display: none; }
+  .checked .row { cursor: default; }
+  .checked .track { gap: 6px; }
+  .cell {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 0 6px;
+    border-radius: 4px; font-size: 13px; font-weight: 650; line-height: 1.15; white-space: nowrap;
+  }
+  .cell .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .mine { background: var(--tag); color: var(--ink); transition: background .25s, color .25s; }
+  .mine .off { visibility: hidden; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .real { background: #1a6c8b; color: #fff; opacity: 0; transform: translateX(14px); transition: opacity .25s, transform .25s; }
+  .shown .real { opacity: 1; transform: none; }
+  .shown .mine { background: var(--mark); color: var(--markText); }
+  .shown .mine .off { visibility: visible; }
+  .scale { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+  .scale i { flex: 1; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #3ddc84 0 14%, #ffd451 14%, #ff8a2b 55%, #d32f3c 60%, #8c0f28); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Phones: tags packed tightly so the chart and the bank share one screen. */
+  @media (max-width: 699px) {
+    body { gap: 5px; }
+    main { gap: 7px; }
+    .row { gap: 6px; }
+    .row .num { flex-basis: 71px; }
+    .row .bar { padding: 0 5px; gap: 4px; }
+    .row .bar small { font-size: 10px; letter-spacing: -.02em; }
+    #bank { gap: 5px 4px; }
+    .tag { min-height: 31px; padding: 2px 7px 2px 5px; gap: 3px; font-size: 13px; border-radius: 9px 4px 4px 9px; }
+    .tag::before { display: none; }
+    .tag .e { font-size: 15px; }
+    .tag small { font-size: 10.5px; }
+  }
+  @media (max-width: 699px) and (max-height: 600px) {
+    .row { min-height: 17px; }
+    .row .num, .row .bar { font-size: 12px; }
+    .tag { min-height: 28px; }
+    .controls button { min-height: 32px; }
+  }
+
+  /* Phone held sideways: chart on the left, tags on the right. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    main { flex-direction: row; }
+    .chart { flex: 1 1 56%; }
+    #dock { flex: 1 1 44%; align-self: flex-start; }
+    .row { min-height: 14px; }
+    .row .num, .row .bar { font-size: 11px; }
+    .tag { min-height: 30px; font-size: 13px; }
+    .stats { order: 0; }
+    .controls button { min-height: 32px; }
+  }
+  @media (min-width: 700px) and (min-height: 700px) {
+    h1 { font-size: 24px; }
+    .stats { order: 0; }
+    .row .num { flex-basis: 84px; font-size: 16px; }
+    #heads { padding-left: 92px; }
+    .cell { font-size: 15px; }
+    .row .bar { font-size: 15px; }
+    .row .bar small { font-size: 13px; }
+    .tag { min-height: 42px; font-size: 16px; }
+    #bank { gap: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Deadliest Causes 2 <small id="version"></small></h1>
+  <p class="stats">
+    <span>Placed <b id="placed"></b></span>
+    <span title="Your first checked score on this device">First <b id="first">-</b></span>
+    <span title="Your best score on this device">Best <b id="best">-</b></span>
+  </p>
+  <div class="controls">
+    <button id="mute" type="button"></button>
+    <button id="retry" type="button">Retry</button>
+  </div>
+</header>
+<main>
+  <section class="chart" aria-label="Deaths per year">
+    <p class="caption">Can you match the annual deaths to their causes? <small>Bars not to scale</small></p>
+    <div id="heads"><span>Your answer</span><span>Actual</span></div>
+    <svg class="shark" viewBox="0 0 400 190" aria-hidden="true">
+      <path d="M6 98 C40 66 96 54 150 52 C164 34 182 14 206 4 C202 24 206 42 216 56 C254 62 290 74 322 86 C340 64 362 38 392 22 C380 52 374 76 376 96 C382 112 388 128 390 146 C368 136 346 122 326 106 C300 116 274 122 248 126 C244 134 236 142 224 146 C224 138 224 134 222 129 C204 131 188 131 172 130 C166 152 150 172 122 184 C126 164 126 146 122 126 C96 124 72 120 52 114 C58 110 64 107 72 105 C48 106 24 104 6 98 Z"/>
+      <circle cx="58" cy="85" r="4" fill="#06293f"/>
+      <path d="M104 80 q-7 14 0 28 M115 79 q-7 15 0 30 M126 78 q-7 16 0 32" fill="none" stroke="#06293f" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div id="bars"></div>
+  </section>
+  <section id="dock">
+    <div id="bank" aria-label="Causes to place"></div>
+    <div id="ready">
+      <p>All placed. Drag one bar onto another to swap them, or check now.</p>
+      <button id="check" type="button">Check answers</button>
+    </div>
+    <div id="result">
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <div class="scale" aria-hidden="true">Correct <i></i> Miles off</div>
+      <p style="margin:6px 0 10px;font-size:12px;color:var(--dim)">↑3 means it belongs 3 places higher.</p>
+      <button id="again" type="button">Play again</button>
+    </div>
+  </section>
+</main>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+const VERSION = '2.0';
+
+// Scoring, easy to tweak.
+const POINTS_CORRECT = 1;
+const PENALTY = 1;          // taken off for each answer that is...
+const PENALTY_BEYOND = 5;   // ...more than this many places out
+
+// Order here does not matter: bars are sorted by count, tags are shuffled.
+const CAUSES = [
+  { id: 'road',         name: 'Road crashes',      count: 1160000, icon: '🚗', kind: 'other' },
+  { id: 'mosquito',     name: 'Mosquito',          count: 725000, icon: '🦟', kind: 'carrier' },
+  { id: 'human',        name: 'Human',             count: 475000, icon: '🧍', kind: 'animal' },
+  { id: 'snake',        name: 'Snake',             count: 50000,  icon: '🐍', kind: 'animal' },
+  { id: 'dog',          name: 'Dog',               count: 25000,  icon: '🐕', kind: 'animal' },
+  { id: 'tsetse',       name: 'Tsetse fly',        count: 10000,  icon: '🪰', kind: 'carrier', note: 'sleeping sickness' },
+  { id: 'assassin_bug', name: 'Assassin bug',      count: 10000,  icon: '🪲', kind: 'carrier', note: 'Chagas disease' },
+  { id: 'snail',        name: 'Freshwater snail', short: 'Water snail',  count: 10000,  icon: '🐌', kind: 'carrier', note: 'schistosomiasis' },
+  { id: 'ascaris',      name: 'Ascaris roundworm', short: 'Roundworm', count: 2500,   icon: '🪱', kind: 'carrier' },
+  { id: 'tapeworm',     name: 'Tapeworm',          count: 2000,   icon: '〰️', kind: 'carrier' },
+  { id: 'lightning',    name: 'Lightning',         count: 2000,   icon: '⚡', kind: 'other' },
+  { id: 'crocodile',    name: 'Crocodile',         count: 1000,   icon: '🐊', kind: 'animal' },
+  { id: 'hippo',        name: 'Hippopotamus', short: 'Hippo',      count: 500,    icon: '🦛', kind: 'animal' },
+  { id: 'coconut',      name: 'Coconut',           count: 150,    icon: '🥥', kind: 'other' },
+  { id: 'elephant',     name: 'Elephant',          count: 100,    icon: '🐘', kind: 'animal' },
+  { id: 'lion',         name: 'Lion',              count: 100,    icon: '🦁', kind: 'animal' },
+  { id: 'wolf',         name: 'Wolf',              count: 10,     icon: '🐺', kind: 'animal' },
+  { id: 'shark',        name: 'Shark',             count: 10,     icon: '🦈', kind: 'animal' }
+];
+
+const COUNTS = CAUSES.map(c => c.count).sort((a, b) => b - a);
+const byId = Object.fromEntries(CAUSES.map(c => [c.id, c]));
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-GB');
+
+// All the apps on this site share one localStorage, hence the prefix.
+const store = {
+  get(k) { try { return localStorage.getItem('deadliest-causes-2:' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('deadliest-causes-2:' + k, v); } catch {} }
+};
+
+let slots;                  // slots[i] is the cause id on bar i, or null
+let order;                  // shuffled ids, which fixes the bank's order
+let picked = null;          // id chosen by tap or keyboard
+let drag = null, checked = false, game = 0, muted = store.get('muted') === '1';
+
+/* ---------- sound ---------- */
+let ctx;
+function unlockAudio() {           // iOS only allows sound started from a tap
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ctx = ctx || new AC();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+}
+function tone(type, from, to, start, length, volume) {
+  const t = ctx.currentTime + start, osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.linearRampToValueAtTime(to, t + length);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume, t + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t); osc.stop(t + length + 0.02);
+}
+const sounds = {
+  drop()  { tone('sine', 420, 560, 0, 0.09, 0.14); },
+  right(step) { const f = 520 * Math.pow(2, step / 12); tone('sine', f, f, 0, 0.3, 0.2); tone('triangle', f * 2, f * 2, 0, 0.18, 0.04); },
+  near()  { tone('sine', 240, 225, 0, 0.12, 0.13); },
+  far()   { tone('sawtooth', 150, 115, 0, 0.2, 0.1); },
+  good()  { [659, 784, 988, 1319].forEach((f, i) => tone('sine', f, f, i * 0.1, 0.45, 0.2)); },
+  ehAh()  { tone('sawtooth', 220, 205, 0, 0.2, 0.16); tone('sawtooth', 165, 140, 0.24, 0.38, 0.16); }
+};
+function play(name, arg) { if (!muted && ctx) sounds[name](arg); }
+function showMute() {
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  $('mute').setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+}
+
+/* ---------- drawing ---------- */
+function barWidth(n) {             // log scale, from 38% to 100%
+  const logs = CAUSES.map(c => Math.log10(c.count)), lo = Math.min(...logs), hi = Math.max(...logs);
+  return 38 + 62 * (Math.log10(n) - lo) / (hi - lo);
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function makeTag(c) {
+  const tag = el('button', 'tag');
+  tag.type = 'button';
+  tag.dataset.id = c.id;
+  const label = el('span', '', c.name);
+  if (c.note) label.append(el('small', '', c.note));
+  tag.append(el('span', 'e', c.icon), label);
+  return tag;
+}
+function newGame() {
+  if (drag) endDrag(false);
+  game++;
+  checked = false; picked = null;
+  slots = COUNTS.map(() => null);
+  order = shuffle(CAUSES.map(c => c.id));
+  document.body.classList.remove('checked', 'scored');
+  $('live').textContent = '';
+  $('bars').replaceChildren(...COUNTS.map((count, i) => {
+    const row = el('button', 'row');
+    row.type = 'button';
+    row.dataset.i = i;
+    const track = el('span', 'track'), bar = el('span', 'bar');
+    bar.style.setProperty('--w', barWidth(count) + '%');
+    track.append(bar);
+    row.append(el('span', 'num', fmt(count)), track);
+    return row;
+  }));
+  draw();
+}
+function draw() {
+  [...$('bars').children].forEach((row, i) => {
+    const c = byId[slots[i]], bar = row.querySelector('.bar');
+    row.classList.toggle('full', !!c);
+    row.classList.toggle('picked', !!c && picked === c.id);
+    row.setAttribute('aria-label', fmt(COUNTS[i]) + ' deaths a year, ' + (c ? c.name : 'empty'));
+    bar.replaceChildren(...(c ? [el('span', '', c.icon), el('span', '', c.name)] : []));
+    if (c?.note) {
+      const note = el('small', '', c.note);
+      bar.append(note);
+      if (note.scrollWidth > note.clientWidth) note.remove();   // no room on a short bar
+    }
+  });
+  const waiting = order.filter(id => !slots.includes(id));
+  $('bank').replaceChildren(...waiting.map(id => {
+    const tag = makeTag(byId[id]);
+    tag.classList.toggle('picked', picked === id);
+    tag.setAttribute('aria-pressed', picked === id);
+    return tag;
+  }));
+  document.body.classList.toggle('allplaced', waiting.length === 0);
+  $('placed').textContent = (slots.length - waiting.length) + ' / ' + slots.length;
+  $('first').textContent = store.get('first') ?? '-';
+  $('best').textContent = store.get('best') ?? '-';
+}
+
+/* ---------- placing: nothing is marked until Check answers ---------- */
+function place(id, i) {
+  const from = slots.indexOf(id), there = slots[i];
+  picked = null;
+  if (from !== i) {
+    slots[i] = id;
+    if (from >= 0) slots[from] = there;      // bar to bar: swap. From the bank: the old one goes back.
+    play('drop');
+    $('live').textContent = byId[id].name + ' placed at ' + fmt(COUNTS[i]) + '.';
+  }
+  draw();
+}
+function unplace(id) {
+  const from = slots.indexOf(id);
+  if (from >= 0) slots[from] = null;
+  picked = null;
+  draw();
+}
+
+/* ---------- checking ---------- */
+// Places from bar i to the nearest bar this cause could go on, so ties are fair.
+// Negative means it belongs higher up.
+function placesOut(id, i) {
+  let best = Infinity;
+  COUNTS.forEach((n, j) => { if (n === byId[id].count && Math.abs(j - i) < Math.abs(best)) best = j - i; });
+  return best;
+}
+// The real answer for each bar. A correct answer on a tied bar keeps its place.
+function realAnswers() {
+  const real = slots.map((id, i) => byId[id].count === COUNTS[i] ? id : null);
+  const left = CAUSES.map(c => c.id).filter(id => !real.includes(id));
+  return real.map((id, i) => id ?? left.splice(left.findIndex(x => byId[x].count === COUNTS[i]), 1)[0]);
+}
+function markColour(n) {
+  if (n === 0) return ['#3ddc84', '#06222f'];
+  if (n <= PENALTY_BEYOND) return [['#ffd451', '#ffc244', '#ffaf39', '#ff9c31', '#ff8a2b'][n - 1] || '#ff8a2b', '#06222f'];
+  const t = Math.min(1, (n - PENALTY_BEYOND - 1) / 6);
+  return [`rgb(${211 - 71 * t}, ${47 - 32 * t}, ${60 - 20 * t})`, '#ffffff'];
+}
+function cell(cls, c) {
+  const e = el('span', 'cell ' + cls);
+  e.append(el('span', '', c.icon), el('span', 'n', c.short || c.name));
+  return e;
+}
+async function check() {
+  if (checked || slots.includes(null)) return;
+  checked = true; picked = null;
+  const thisGame = game, real = realAnswers(), outs = slots.map(placesOut);
+  document.body.classList.add('checked');
+  const rows = [...$('bars').children];
+  rows.forEach((row, i) => {
+    const n = Math.abs(outs[i]), mine = cell('mine', byId[slots[i]]), [bg, fg] = markColour(n);
+    mine.style.setProperty('--mark', bg);
+    mine.style.setProperty('--markText', fg);
+    mine.append(el('span', 'off', n === 0 ? '✓' : (outs[i] < 0 ? '↑' : '↓') + n));
+    row.classList.remove('full', 'picked');
+    row.querySelector('.track').replaceChildren(mine, cell('real', byId[real[i]]));
+    row.setAttribute('aria-label', fmt(COUNTS[i]) + ': you said ' + byId[slots[i]].name + ', ' +
+      (n === 0 ? 'correct' : n + ' places out. Actual: ' + byId[real[i]].name));
+  });
+  scrollTo(0, 0);
+
+  // Reveal from the bottom up, so the biggest killer comes last.
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let streak = 0;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (!quick) await new Promise(done => setTimeout(done, 170));
+    if (game !== thisGame) return;
+    rows[i].classList.add('shown');
+    const n = Math.abs(outs[i]);
+    if (!quick) n === 0 ? play('right', streak++) : play(n > PENALTY_BEYOND ? 'far' : 'near');
+  }
+  if (!quick) await new Promise(done => setTimeout(done, 350));
+  if (game === thisGame) finish(outs);
+}
+function finish(outs) {
+  const right = outs.filter(n => n === 0).length;
+  const far = outs.filter(n => Math.abs(n) > PENALTY_BEYOND).length;
+  const score = right * POINTS_CORRECT - far * PENALTY, max = COUNTS.length * POINTS_CORRECT;
+  const best = store.get('best');
+  if (store.get('first') === null) store.set('first', score);     // set once, never overwritten
+  if (best === null || score > Number(best)) store.set('best', score);
+  $('first').textContent = store.get('first') ?? '-';
+  $('best').textContent = store.get('best') ?? '-';
+  $('resultTitle').textContent = 'Score ' + String(score).replace('-', '−') + ' out of ' + max;
+  $('resultText').textContent = right + ' correct. ' + (far
+    ? far * PENALTY + ' lost for ' + (far === 1 ? 'an answer' : 'answers') + ' more than ' + PENALTY_BEYOND + ' places out.'
+    : 'No penalties.');
+  $('live').textContent = $('resultTitle').textContent + '. ' + $('resultText').textContent;
+  document.body.classList.add('scored');
+  play(score >= max / 3 ? 'good' : 'ehAh');
+  $('again').focus({ preventScroll: true });
+}
+
+/* ---------- drag (pointer events cover mouse, touch and pen) ---------- */
+function moveGhost(x, y) {
+  drag.px = x; drag.py = y;
+  // On touch the tag rises clear of the finger as the drag gets going, and it is the tag that aims.
+  drag.far = Math.max(drag.far, Math.hypot(x - drag.x, y - drag.y));
+  const aimY = y - (drag.touch ? 40 * Math.min(1, drag.far / 60) : 0);
+  const left = Math.max(2, Math.min(innerWidth - drag.w - 2, x - drag.w / 2));
+  drag.ghost.style.transform = `translate(${left}px, ${aimY - drag.h / 2}px)`;
+  const hit = document.elementFromPoint(x, aimY), row = hit?.closest('.row') || null;
+  drag.overDock = !!hit?.closest('#dock');
+  if (row !== drag.row) {
+    drag.row?.classList.remove('over');
+    row?.classList.add('over');
+    drag.row = row;
+  }
+}
+function startDrag(x, y) {
+  drag.ghost = makeTag(byId[drag.causeId]);
+  drag.ghost.classList.add('ghost');
+  drag.ghost.setAttribute('aria-hidden', 'true');
+  drag.ghost.tabIndex = -1;
+  document.body.append(drag.ghost);
+  const r = drag.ghost.getBoundingClientRect();
+  drag.w = r.width; drag.h = r.height;
+  if (picked) { picked = null; document.querySelectorAll('.picked').forEach(e => e.classList.remove('picked')); }
+  drag.source.classList.add('lifted');
+  moveGhost(x, y);
+  requestAnimationFrame(edgeScroll);
+}
+// If a very small screen still needs scrolling, dragging near an edge scrolls it.
+function edgeScroll() {
+  if (!drag?.ghost) return;
+  const step = drag.py < 70 ? -7 : drag.py > innerHeight - 25 ? 7 : 0;
+  if (step) { scrollBy(0, step); moveGhost(drag.px, drag.py); }
+  requestAnimationFrame(edgeScroll);
+}
+function endDrag(drop) {
+  const { causeId, source, ghost, row, overDock } = drag;
+  drag = null;
+  if (!ghost) return;
+  row?.classList.remove('over');
+  source.classList.remove('lifted');
+  ghost.remove();
+  if (drop && row) place(causeId, Number(row.dataset.i));
+  else if (drop && overDock) unplace(causeId);
+}
+
+let justDragged = false;           // swallow the click the browser fires after a drag
+document.querySelector('main').addEventListener('pointerdown', e => {
+  justDragged = false;
+  if (checked || drag || e.button !== 0) return;
+  const tag = e.target.closest('#bank .tag'), bar = e.target.closest('.row.full .bar');
+  if (!tag && !bar) return;
+  const source = tag || bar.closest('.row');
+  drag = {
+    causeId: tag ? tag.dataset.id : slots[source.dataset.i], source, id: e.pointerId,
+    x: e.clientX, y: e.clientY, far: 0, touch: e.pointerType === 'touch', ghost: null, row: null
+  };
+  source.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (drag.ghost) moveGhost(e.clientX, e.clientY);
+  else if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= 7) startDrag(e.clientX, e.clientY);
+});
+document.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  justDragged = !!drag.ghost;
+  endDrag(true);
+});
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(false); });
+
+/* ---------- tap or keyboard: choose a cause, then a bar ---------- */
+document.querySelector('main').addEventListener('click', e => {
+  if (justDragged) { justDragged = false; return; }
+  if (checked) return;
+  const tag = e.target.closest('#bank .tag'), row = e.target.closest('.row');
+  if (tag) {
+    picked = picked === tag.dataset.id ? null : tag.dataset.id;
+    draw();
+    $('bank').querySelector(`[data-id="${tag.dataset.id}"]`).focus({ preventScroll: true });
+  } else if (row) {
+    const i = Number(row.dataset.i);
+    if (picked) place(picked, i);
+    else if (slots[i]) { picked = slots[i]; draw(); }
+  }
+});
+
+document.addEventListener('pointerdown', unlockAudio, true);
+document.addEventListener('pointerup', unlockAudio, true);
+document.addEventListener('keydown', unlockAudio, true);
+$('mute').addEventListener('click', () => { muted = !muted; store.set('muted', muted ? '1' : '0'); showMute(); });
+$('check').addEventListener('click', check);
+$('retry').addEventListener('click', newGame);
+$('again').addEventListener('click', newGame);
+
+$('version').textContent = 'v' + VERSION;
+showMute();
+newGame();
+</script>
+</body>
+</html>

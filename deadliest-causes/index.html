@@ -112,8 +112,9 @@
     body { gap: 5px; }
     main { gap: 7px; }
     .row { gap: 6px; }
-    .row .num { flex-basis: 60px; }
+    .row .num { flex-basis: 71px; }
     .row .bar { padding: 0 5px; gap: 4px; }
+    .row .bar small { font-size: 10px; letter-spacing: -.02em; }
     #bank { gap: 5px 4px; }
     .tag { min-height: 31px; padding: 2px 7px 2px 5px; gap: 3px; font-size: 13px; border-radius: 9px 4px 4px 9px; }
     .tag::before { display: none; }
@@ -141,7 +142,7 @@
   @media (min-width: 700px) and (min-height: 700px) {
     h1 { font-size: 24px; }
     .stats { order: 0; }
-    .row .num { flex-basis: 74px; font-size: 16px; }
+    .row .num { flex-basis: 84px; font-size: 16px; }
     .row .bar { font-size: 15px; }
     .row .bar small { font-size: 13px; }
     .tag { min-height: 42px; font-size: 16px; }
@@ -188,10 +189,11 @@
 <div id="live" class="sr" aria-live="polite"></div>
 
 <script>
-const VERSION = '1.5';
+const VERSION = '1.6';
 
 // Order here does not matter: bars are sorted by count, tags are shuffled.
 const CAUSES = [
+  { id: 'road',         name: 'Road crashes',      count: 1160000, icon: '🚗', kind: 'other' },
   { id: 'mosquito',     name: 'Mosquito',          count: 725000, icon: '🦟', kind: 'carrier' },
   { id: 'human',        name: 'Human',             count: 475000, icon: '🧍', kind: 'animal' },
   { id: 'snake',        name: 'Snake',             count: 50000,  icon: '🐍', kind: 'animal' },
@@ -259,9 +261,9 @@ function showMute() {
 }
 
 /* ---------- setup ---------- */
-function barWidth(n) {             // log scale, from 24% to 100%
+function barWidth(n) {             // log scale, from 38% to 100%
   const logs = CAUSES.map(c => Math.log10(c.count)), lo = Math.min(...logs), hi = Math.max(...logs);
-  return 24 + 76 * (Math.log10(n) - lo) / (hi - lo);
+  return 38 + 62 * (Math.log10(n) - lo) / (hi - lo);
 }
 function el(tag, cls, text) {
   const e = document.createElement(tag);
