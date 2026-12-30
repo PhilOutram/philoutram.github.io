@@ -41,6 +41,7 @@ layout: default
 - <img class="app-icon" src="assets/icons/mech-attack.png" alt=""> [Mech Attack](mech-attack)
 - <img class="app-icon" src="assets/icons/myths-of-time.png" alt=""> [Myths of Time](myths-of-time)
 - <span class="app-icon"></span> [Hex Tribes](hex-tribes)
+- <img class="app-icon" src="assets/icons/deadliest-causes.svg" alt=""> [Deadliest Causes](deadliest-causes/)
 
 ## Party Games
 - <img class="app-icon" src="assets/icons/xmas-cup.svg" alt=""> [The Christmas Cup - host and printables](xmas-cup/host/)
@@ -67,4 +68,4 @@ layout: default
 - <img class="app-icon" src="assets/icons/dartmoor-tour.svg" alt=""> [Dartmoor Photography Tour](dartmoor-photo-tour/)
 
 
-v1.17
+v1.18
