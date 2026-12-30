@@ -20,8 +20,9 @@ button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--b
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 header button{background:transparent;color:#fff;border-color:#ffffff88;margin-top:8px}
-#days{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
-#days button{flex:none;text-align:center;line-height:1.25;padding:8px 12px}
+#daybar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 6px #0002}
+#days{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
+#days button{flex:none;text-align:center;line-height:1.2;padding:5px 10px}
 #days small{display:block;font-size:13px}
 .trip:not([aria-pressed=true]){background:var(--trip)}
 svg{display:block;width:100%}svg text{fill:var(--mute);font-size:13px}
@@ -41,6 +42,7 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 <p id="stamp">Loading the latest forecasts…</p>
 <button id="reload">Refresh</button>
 </div></header>
+<nav id="daybar" aria-label="Choose a day" hidden><div class="in" id="days"></div></nav>
 <main class="in">
 <div id="msg" role="status"></div>
 <div id="app" hidden>
@@ -52,7 +54,6 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 <svg id="schart" height="170" role="img" aria-label="Snowfall range by day"></svg>
 
 <h2>Day by day</h2>
-<div id="days"></div>
 <p id="conf"></p><p id="change" class="mute"></p>
 <h3>Champagny village, 1,250 m</h3>
 <table id="vill"></table>
@@ -137,7 +138,7 @@ async function load(){
   }
   $('stamp').textContent='Loaded '+new Date(S.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(!S.days.includes(day))day=S.days.find(d=>d>=addDay(TRIP[0],1))||S.days[0];
-  $('app').hidden=false;draw();
+  $('app').hidden=$('daybar').hidden=false;draw();
 }
 
 const five=a=>[.1,.25,.5,.75,.9].map(p=>q(a,p));
