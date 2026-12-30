@@ -32,6 +32,7 @@ th:first-child,td:first-child{text-align:left;width:25%}
 td b{display:block;font-size:17px}td span{color:var(--mute);font-size:13px;white-space:nowrap}
 #odds,#links{padding-left:20px;margin:8px 0}#links li{margin:10px 0}a{color:light-dark(#0b5d86,#7cc8ef)}#msg{padding:12px 0}#msg:empty{display:none}
 .err{color:var(--hot);font-weight:600}
+h2,h3{scroll-margin-top:76px}.top{display:inline-block;padding:10px 0;font-size:14px}
 footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:480px){table{font-size:14px}th,td{padding:8px 2px}td b{font-size:16px}}
 </style>
@@ -46,18 +47,18 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 <main class="in">
 <div id="msg" role="status"></div>
 <div id="app" hidden>
-<h2 id="charthead">Temperature range</h2>
+<h2 id="g-temp">Temperature range</h2>
 <div class="bar" id="places"></div>
 <p class="mute">Line: middle forecast. Dark band: half of all runs. Pale band: 8 runs in 10. Shaded days: the trip.</p>
 <svg id="tchart" height="240" role="img" aria-label="Temperature range by day"></svg>
-<h3>New snow each day (cm, 6pm to 6pm)</h3>
+<h3 id="g-snow">New snow each day (cm, 6pm to 6pm)</h3>
 <svg id="schart" height="170" role="img" aria-label="Snowfall range by day"></svg>
 
 <h2>Day by day</h2>
-<p id="conf"></p><p id="change" class="mute"></p>
+<p id="conf"></p><p class="mute">Tap a row name to see its graph.</p><p id="change" class="mute"></p>
 <h3>Champagny village, 1,250 m</h3>
 <table id="vill"></table>
-<h3>Plagne Centre, 1,970 m</h3>
+<h3 id="t-plag">Plagne Centre, 1,970 m</h3>
 <table id="plag"></table>
 <h3>Chances at Plagne Centre</h3>
 <ul id="odds"></ul>
@@ -67,6 +68,9 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 <table id="svc"></table>
 <h3>Check this day on other websites</h3>
 <ul id="links"></ul>
+<h2 id="graphs">Range graphs, Plagne Centre</h2>
+<p class="mute">Line: middle forecast at 9am, 12pm, 3pm and 6pm. Dark band: half of all runs. Pale band: 8 runs in 10. Tap a day on any graph to select it.</p>
+<div id="more"></div>
 </div>
 <footer class="mute">
 <p><b>How to read it.</b> Big figure: the middle of all runs. Small figures: 8 runs in 10 fall in this range, so 2 in 10 fall outside it.</p>
@@ -162,11 +166,11 @@ function svcDay(s,d){if(!s)return null;const g=(v,f,a=9,b=18)=>{const x=[];for(l
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 function cell(p,u=''){const td=el('td');if(!p||p[2]==null){td.textContent='–';return td}td.append(el('b',r0(p[2])+u),el('span',r0(p[0])+' to '+r0(p[4])));return td}
 function table(id,rows){const T=$(id);T.replaceChildren();const h=el('tr');['','9am','12pm','3pm','6pm'].forEach(x=>h.append(el('th',x)));T.append(h);
-  for(const[n,f]of rows){const tr=el('tr');tr.append(el('td',n));for(let i=0;i<4;i++)tr.append(f(i));T.append(tr)}}
+  for(const[n,f,g]of rows){const tr=el('tr'),td=el('td'),a=el('a',n);a.href='#g-'+g;if(g=='temp'||g=='snow')a.onclick=()=>{place=id=='vill'?'village':'plagne';draw()};td.append(a);tr.append(td);for(let i=0;i<4;i++)tr.append(f(i));T.append(tr)}}
 
 function draw(){
   $('places').replaceChildren(...Object.keys(PLACES).map(id=>{const b=el('button',PLACES[id].name+' '+PLACES[id].elev.toLocaleString('en-GB')+' m');b.setAttribute('aria-pressed',id==place);b.onclick=()=>{place=id;draw()};return b}));
-  $('charthead').textContent='Temperature range, '+PLACES[place].name;
+  $('g-temp').textContent='Temperature range, '+PLACES[place].name;
   const x0=$('days').scrollLeft;
   $('days').replaceChildren(...S.days.map(d=>{const b=el('button',label(d,{weekday:'short'}),d>=TRIP[0]&&d<=TRIP[1]?'trip':'');b.append(el('small',label(d,{day:'numeric',month:'short'})));b.setAttribute('aria-pressed',d==day);b.onclick=()=>{day=d;draw()};return b}));
   $('days').scrollLeft=x0;const sel=$('days').querySelector('[aria-pressed=true]');if(sel){const D=$('days'),l=sel.offsetLeft-D.offsetLeft;if(l<D.scrollLeft||l+sel.offsetWidth>D.scrollLeft+D.clientWidth)D.scrollLeft=l-40}
@@ -178,8 +182,8 @@ function draw(){
   const H=store(HIST)||{},prev=Object.keys(H).filter(k=>k<today()&&H[k][day]?.t!=null).sort().pop();
   $('change').textContent=prev?`Since ${label(prev,{weekday:'short',day:'numeric',month:'short'})}: midday temperature ${dl(P.noon[2]-H[prev][day].t)}°C, snow ${dl(P.snow[2]-H[prev][day].s)} cm.`:'Open this page on another day and it will show how the forecast has moved.';
   const pct=x=>el('td',x==null?'–':x+'%');
-  table('vill',[['Temp °C',i=>cell(V.slots[i].t)],['Snow cm',i=>cell(V.slots[i].snow)]]);mm('vill',V);
-  table('plag',[['Temp °C',i=>cell(P.slots[i].t)],['Feels like °C',i=>cell(P.slots[i].feel)],['Snow cm',i=>cell(P.slots[i].snow)],['Cloud %',i=>cell(P.slots[i].cloud)],['Low cloud %',i=>cell(P.slots[i].low)],['Fog chance',i=>pct(P.slots[i].fog)],['Wind km/h',i=>cell(P.slots[i].wind)],['Gusts km/h',i=>cell(P.slots[i].gust)]]);mm('plag',P);
+  table('vill',[['Temp °C',i=>cell(V.slots[i].t),'temp'],['Snow cm',i=>cell(V.slots[i].snow),'snow']]);mm('vill',V);
+  table('plag',[['Temp °C',i=>cell(P.slots[i].t),'temp'],['Feels like °C',i=>cell(P.slots[i].feel),'feel'],['Snow cm',i=>cell(P.slots[i].snow),'snow'],['Cloud %',i=>cell(P.slots[i].cloud),'cloud'],['Low cloud %',i=>cell(P.slots[i].low),'low'],['Fog chance',i=>pct(P.slots[i].fog),'fog'],['Wind km/h',i=>cell(P.slots[i].wind),'wind'],['Gusts km/h',i=>cell(P.slots[i].gust),'gust']]);mm('plag',P);
   const o=P.odds;$('odds').replaceChildren(...[['More sun than cloud at midday',o.sun],['10 cm or more of new snow',o.snow10],['Gusts of 50 km/h or more (lifts may close)',o.gust],['Feels like −27°C or colder at 9am (frostbite risk rises)',o.cold]].map(([n,v])=>el('li',`${n}: ${v==null?'not available':v+'%'}`)));
   const T=$('svc');T.replaceChildren();const h=el('tr');['Service','Temp °C','Snow cm','Cloud %','Gust km/h'].forEach(x=>h.append(el('th',x)));T.append(h);
   for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td',S.svc[s]?'Not available for this day yet':'Did not load. Try Refresh.');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),el('td',r0(v.cloud)),el('td',r0(v.gust)));T.append(tr)}
@@ -210,16 +214,25 @@ function frame(s,H,lo,hi,step){s.replaceChildren();const W=s.clientWidth,L=34,B=
   S.days.forEach((d,i)=>{const x=L+(i+.5)*cw;add(s,'text',{x,y:H-20,'text-anchor':'middle'},label(d,{weekday:'narrow'}));add(s,'text',{x,y:H-4,'text-anchor':'middle'},+d.slice(8));
     add(s,'rect',{x:L+i*cw,y:0,width:cw,height:H,style:'fill:transparent;cursor:pointer'}).onclick=()=>{day=d;draw()}});
   return{L,cw,y}}
+const points=(D,k)=>{const p=[];S.days.forEach((d,i)=>D[d]?.slots.forEach((s,j)=>{const v=k=='fog'&&s.fog!=null?Array(5).fill(s.fog):s[k];if(v?.[2]!=null)p.push([i+SLOTS[j]/24,v])}));return p};
+const span=(p,n)=>[Math.floor(Math.min(...p.map(x=>x[1][0]))/n)*n,Math.ceil(Math.max(...p.map(x=>x[1][4]))/n)*n];
+function fan(s,H,pts,lo,hi,step,mark){const f=frame(s,H,lo,hi,step),X=p=>f.L+p[0]*f.cw,st='pointer-events:none;fill:var(--fan);';
+  const area=(a,b)=>'M'+pts.map(p=>X(p)+','+f.y(p[1][a])).join('L')+'L'+[...pts].reverse().map(p=>X(p)+','+f.y(p[1][b])).join('L')+'Z';
+  add(s,'path',{d:area(0,4),style:st+'opacity:.25'});add(s,'path',{d:area(1,3),style:st+'opacity:.4'});
+  if(mark!=null&&mark>lo&&mark<hi)add(s,'line',{x1:f.L,x2:s.clientWidth,y1:f.y(mark),y2:f.y(mark),style:'pointer-events:none;stroke:var(--hot);stroke-width:2;stroke-dasharray:6 4'});
+  add(s,'path',{d:'M'+pts.map(p=>X(p)+','+f.y(p[1][2])).join('L'),style:'pointer-events:none;fill:none;stroke:var(--ink);stroke-width:2.5'})}
+/* Graphs below the data: key, title, note, step, fixed range, marker line */
+const MORE=[['feel','Feels like (°C)','Dashed line, when in range: −27°C, where frostbite risk rises.',5,null,-27],['cloud','Cloud (%)','',25,[0,100]],['low','Low cloud (%)','From the ECMWF runs only.',25,[0,100]],['fog','Fog chance (%)','A single line, because this is already the share of US runs with visibility under 1 km. Those runs reach about 10 days ahead.',25,[0,100]],['wind','Wind (km/h)','Exposed lifts and ridges will be windier than this.',10],['gust','Gusts (km/h)','Dashed line, when in range: 50 km/h, where lifts may start to close.',10,null,50]];
+$('more').replaceChildren(...MORE.flatMap(([k,t,n])=>{const h=el('h3',t),p=el('p',n,'mute'),v=document.createElementNS(NS,'svg'),a=el('a','Back to the table','top');h.id='g-'+k;v.id='c-'+k;v.setAttribute('height',200);v.setAttribute('role','img');v.setAttribute('aria-label',t+' range by day');a.href='#t-plag';return n?[h,p,v,a]:[h,v,a]}));
 function charts(){
-  const D=S.place[place],pts=[];S.days.forEach((d,i)=>D[d]?.slots.forEach((s,j)=>{if(s.t[2]!=null)pts.push([i+SLOTS[j]/24,s.t])}));
-  if(pts.length){const lo=Math.floor(Math.min(...pts.map(p=>p[1][0]))/5)*5,hi=Math.max(5,Math.ceil(Math.max(...pts.map(p=>p[1][4]))/5)*5),s=$('tchart'),f=frame(s,240,lo,hi,5);
-    const X=p=>f.L+p[0]*f.cw,area=(a,b)=>'M'+pts.map(p=>X(p)+','+f.y(p[1][a])).join('L')+'L'+[...pts].reverse().map(p=>X(p)+','+f.y(p[1][b])).join('L')+'Z',st='pointer-events:none;fill:var(--fan);';
-    add(s,'path',{d:area(0,4),style:st+'opacity:.25'});add(s,'path',{d:area(1,3),style:st+'opacity:.4'});
-    add(s,'path',{d:'M'+pts.map(p=>X(p)+','+f.y(p[1][2])).join('L'),style:'pointer-events:none;fill:none;stroke:var(--ink);stroke-width:2.5'})}
+  const D=S.place[place],pts=points(D,'t');
+  if(pts.length){const[lo,hi]=span(pts,5);fan($('tchart'),240,pts,lo,Math.max(5,hi),5)}
   const sn=S.days.map(d=>D[d]?.snow),top=Math.max(10,...sn.map(a=>a?.[4]||0)),step=top>60?20:top>25?10:5,hi=Math.ceil(top/step)*step,s=$('schart'),f=frame(s,170,0,hi,step);
   sn.forEach((a,i)=>{if(!a||a[2]==null)return;const x=f.L+(i+.5)*f.cw,w=Math.min(18,f.cw*.5);
     add(s,'rect',{x:x-w/2,y:f.y(a[2]),width:w,height:f.y(0)-f.y(a[2]),style:'pointer-events:none;fill:var(--fan)'});
-    add(s,'line',{x1:x,x2:x,y1:f.y(a[0]),y2:f.y(a[4]),style:'pointer-events:none;stroke:var(--ink);stroke-width:2'})})}
+    add(s,'line',{x1:x,x2:x,y1:f.y(a[0]),y2:f.y(a[4]),style:'pointer-events:none;stroke:var(--ink);stroke-width:2'})})
+  for(const[k,,,step,fix,mark]of MORE){const p=points(S.place.plagne,k),v=$('c-'+k);if(!p.length){v.replaceChildren();add(v,'text',{x:0,y:24},'Did not load. Try Refresh.');continue}
+    const[lo,hi]=fix||(k=='feel'?span(p,step):[0,Math.max(step*2,span(p,step)[1])]);fan(v,200,p,lo,hi,step,mark)}}
 
 $('reload').onclick=load;
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tchart').clientWidth;if(S&&w&&w!=lastW){lastW=w;charts()}});ro.observe($('tchart'));
