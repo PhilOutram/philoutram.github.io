@@ -211,7 +211,7 @@
       <h2 id="resultTitle"></h2>
       <p id="resultText"></p>
       <div class="scale" aria-hidden="true">Correct <i></i> Miles off</div>
-      <p style="margin:6px 0 10px;font-size:12px;color:var(--dim)">↑3 means it belongs 3 places higher.</p>
+      <p style="margin:6px 0 10px;font-size:12px;color:var(--dim)">3 points if correct, 2 if one place out, 1 if two out, minus 1 if more than 5 out. ↑3 means it belongs 3 places higher.</p>
       <button id="again" type="button">Play again</button>
     </div>
   </section>
@@ -219,12 +219,12 @@
 <div id="live" class="sr" aria-live="polite"></div>
 
 <script>
-const VERSION = '2.0';
+const VERSION = '2.1';
 
 // Scoring, easy to tweak.
-const POINTS_CORRECT = 1;
-const PENALTY = 1;          // taken off for each answer that is...
-const PENALTY_BEYOND = 5;   // ...more than this many places out
+const POINTS = [3, 2, 1];   // correct, 1 place out, 2 places out; nothing beyond that
+const PENALTY = 1;           // taken off for each answer that is...
+const PENALTY_BEYOND = 5;    // ...more than this many places out
 
 // Order here does not matter: bars are sorted by count, tags are shuffled.
 const CAUSES = [
@@ -256,8 +256,8 @@ const fmt = n => n.toLocaleString('en-GB');
 
 // All the apps on this site share one localStorage, hence the prefix.
 const store = {
-  get(k) { try { return localStorage.getItem('deadliest-causes-2:' + k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem('deadliest-causes-2:' + k, v); } catch {} }
+  get(k) { try { return localStorage.getItem('deadliest-causes-2.1:' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('deadliest-causes-2.1:' + k, v); } catch {} }
 };
 
 let slots;                  // slots[i] is the cause id on bar i, or null
@@ -447,18 +447,18 @@ async function check() {
   if (game === thisGame) finish(outs);
 }
 function finish(outs) {
-  const right = outs.filter(n => n === 0).length;
+  const count = d => outs.filter(n => Math.abs(n) === d).length;
   const far = outs.filter(n => Math.abs(n) > PENALTY_BEYOND).length;
-  const score = right * POINTS_CORRECT - far * PENALTY, max = COUNTS.length * POINTS_CORRECT;
+  const score = POINTS.reduce((sum, pts, d) => sum + pts * count(d), 0) - far * PENALTY, max = COUNTS.length * POINTS[0];
   const best = store.get('best');
   if (store.get('first') === null) store.set('first', score);     // set once, never overwritten
   if (best === null || score > Number(best)) store.set('best', score);
   $('first').textContent = store.get('first') ?? '-';
   $('best').textContent = store.get('best') ?? '-';
   $('resultTitle').textContent = 'Score ' + String(score).replace('-', '−') + ' out of ' + max;
-  $('resultText').textContent = right + ' correct. ' + (far
-    ? far * PENALTY + ' lost for ' + (far === 1 ? 'an answer' : 'answers') + ' more than ' + PENALTY_BEYOND + ' places out.'
-    : 'No penalties.');
+  $('resultText').textContent = [
+    count(0) + ' correct', count(1) + ' one place out', count(2) + ' two out', far + ' more than ' + PENALTY_BEYOND + ' out'
+  ].join(', ') + '.';
   $('live').textContent = $('resultTitle').textContent + '. ' + $('resultText').textContent;
   document.body.classList.add('scored');
   play(score >= max / 3 ? 'good' : 'ehAh');
