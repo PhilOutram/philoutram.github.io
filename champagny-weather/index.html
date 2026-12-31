@@ -86,18 +86,19 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 <p><b>Snow</b> is what falls since the previous column; the 9am column covers from 6pm the evening before. In the village, snow counts only when that run is at or below 1.5°C there.</p>
 <p><b>Feels like</b> assumes 30 km/h of wind or skiing speed. <b>Fog</b> is the share of US model runs with visibility under 1 km. It is a rough guide.</p>
 <p><b>Weakest figures:</b> wind and fog. These models smooth out ridges and valleys, so exposed lifts will be windier. Check Météo-France and the avalanche bulletin before skiing.</p>
-<p>Runs: ECMWF (51), US GEFS (31), German ICON (40, first week only). Google is shown separately as a cross-check. Data: <a href="https://open-meteo.com/">Open-Meteo.com</a>, CC BY 4.0.</p>
+<p><b>Snowline</b> is the height where the air is 1.5°C, the same rule as for village snow. It is worked out from ECMWF temperatures at several heights, because the other runs do not supply them.</p>
+<p><b>Where the data comes from.</b> Weather services in Europe (ECMWF), the US (GEFS) and Germany (ICON) each run their own forecast many times: 51, 31 and 40 runs, with ICON covering the first week only. Google and the single forecasts in the comparison table are separate cross-checks. All of them reach this page through one supplier, <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), which collects and republishes them. The links under “Check this day on other websites” do not go through this page's supplier, except the raw figures.</p>
 </footer>
 </main>
 <script>
 {
-const VERSION='1.6'; /* Raise this with each change */
+const VERSION='1.7'; /* Raise this with each change */
 /* ---- Settings: change these for another trip ---- */
 const TRIP=['2027-01-05','2027-01-12'];
 const PLACES={plagne:{name:'Plagne Centre',lat:45.507,lon:6.677,elev:1970},village:{name:'Champagny',lat:45.456,lon:6.693,elev:1250}};
 const ENS=[['ecmwf_ifs025',15],['gfs025',10],['icon_seamless',7]];
 const SVC=[['ecmwf_ifs','ECMWF (Europe)'],['meteofrance_seamless','Météo-France'],['icon_seamless','ICON (Germany)'],['gfs_seamless','GFS (US)'],['ukmo_seamless','Met Office (UK)']],GOOG='google_weathernext3_ensemble_mean',ROWS=[...SVC,[GOOG,'Google (WeatherNext)']];
-const SLOTS=[9,12,15,18],TZ='Europe/Paris',CACHE='champagny-wx-1',HIST='champagny-wx-hist';
+const SLOTS=[9,12,15,18],TZ='Europe/Paris',LEVELS=[925,850,700,500],CACHE='champagny-wx-1',HIST='champagny-wx-hist';
 
 const $=i=>document.getElementById(i);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
@@ -118,14 +119,14 @@ async function once(url){const c=new AbortController(),t=setTimeout(()=>c.abort(
 const url=(host,p,vars,models,from,to)=>`https://${host}?latitude=${p.lat}&longitude=${p.lon}&elevation=${p.elev}&hourly=${vars}&models=${models}&start_date=${from}&end_date=${to}&timezone=${encodeURIComponent(TZ)}`;
 
 /* One entry per run: {src, v:{variable:{'2027-01-06T09':value}}} */
-function members(j,src,vars){const out={};
+function members(j,src,vars,need='temperature_2m'){const out={};
   for(const k in j.hourly){const m=k.match(/^(.+?)(?:_member(\d+))?$/);if(!vars.includes(m[1]))continue;
     const o=out[m[2]||'00']??={src,v:{}},h=o.v[m[1]]={};j.hourly.time.forEach((t,i)=>{const x=j.hourly[k][i];if(x!=null)h[t.slice(0,13)]=x})}
-  return Object.values(out).filter(o=>Object.keys(o.v.temperature_2m||{}).length)}
+  return Object.values(out).filter(o=>Object.keys(o.v[need]||{}).length)}
 
 async function load(){
   $('stamp').textContent='Loading the latest forecasts…';$('msg').textContent='';$('msg').className='';
-  const t=today(),end=TRIP[1]<t?addDay(t,7):TRIP[1],from=addDay(t,-1),runs={plagne:[],village:[]},svc={},fail=[];
+  const t=today(),end=TRIP[1]<t?addDay(t,7):TRIP[1],from=addDay(t,-1),runs={plagne:[],village:[]},svc={},fail=[];let air=[];
   const jobs=[];
   for(const id in PLACES)for(const[m,reach]of ENS){
     const vars=['temperature_2m','snowfall','precipitation','cloud_cover'];
@@ -133,6 +134,8 @@ async function load(){
     const to=[end,addDay(t,reach-1)].sort()[0];
     jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES[id],vars,m,from,to)).then(j=>runs[id].push(...members(j,m,vars))).catch(e=>fail.push(`${m.split('_')[0].toUpperCase()} runs for ${PLACES[id].name}`)))}
   const to=[end,addDay(t,14)].sort()[0];
+  const lv=LEVELS.flatMap(l=>[`temperature_${l}hPa`,`geopotential_height_${l}hPa`]);
+  jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES.plagne,lv,'ecmwf_ifs025',t,to)).then(j=>{air=members(j,'air',lv,lv[0])}).catch(e=>fail.push('the snowline')));
   jobs.push(get(url('api.open-meteo.com/v1/forecast',PLACES.plagne,'temperature_2m,snowfall,cloud_cover,wind_gusts_10m',SVC.map(s=>s[0]),t,to)).then(j=>{for(const[s]of SVC){svc[s]={};for(const v of['temperature_2m','snowfall','cloud_cover','wind_gusts_10m']){const a=j.hourly[v+'_'+s];svc[s][v]={};a&&j.hourly.time.forEach((x,i)=>{if(a[i]!=null)svc[s][v][x.slice(0,13)]=a[i]})}}}).catch(e=>fail.push('the weather-service comparison')));
   jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES.plagne,'temperature_2m_p50,snowfall,cloud_cover',GOOG,t,to)).then(j=>{const g=svc[GOOG]={};for(const[a,b]of[['temperature_2m_p50','temperature_2m'],['snowfall','snowfall'],['cloud_cover','cloud_cover']]){g[b]={};j.hourly.time.forEach((x,i)=>{const v=j.hourly[a]?.[i];if(v!=null)g[b][x.slice(0,13)]=v})}}).catch(e=>fail.push('Google')));
   await Promise.all(jobs);
@@ -144,6 +147,7 @@ async function load(){
     S={at:Date.now(),days:[],place:{},svc:{},fail};
     for(let d=t;d<=end;d=addDay(d,1))S.days.push(d);
     for(const id in runs)S.place[id]=Object.fromEntries(S.days.map(d=>[d,summary(runs[id],d,id)]));
+    for(const d of S.days)S.place.plagne[d]?.slots.forEach((s,i)=>{s.line=five(air.map(m=>snowline(m,d+'T'+String(SLOTS[i]).padStart(2,'0'))))});
     for(const[s]of ROWS)S.svc[s]=svc[s]?Object.fromEntries(S.days.map(d=>[d,svcDay(svc[s],d)])):null;
     store(CACHE,S);
     const h=store(HIST)||{};h[t]=Object.fromEntries(S.days.map(d=>[d,{t:S.place.plagne[d]?.noon?.[2],s:S.place.plagne[d]?.snow?.[2]}]));
@@ -158,6 +162,11 @@ async function load(){
 const five=a=>[.1,.25,.5,.75,.9].map(p=>q(a,p));
 /* Total snow in the hours after a up to and including b; null unless every hour is present */
 function snowSum(m,d,a,b,id){let s=0;for(let h=a+1;h<=b;h++){const dd=h<0?addDay(d,-1):d,k=dd+'T'+String((h+24)%24).padStart(2,'0'),x=m.v.snowfall?.[k];if(x==null)return null;if(id=='village'&&m.v.temperature_2m[k]>1.5)continue;s+=x}return s}
+/* Snowline in metres: coming down through the air, the first height that is 1.5°C. Below the lowest level it assumes 6.5°C per km. */
+function snowline(m,k){const a=LEVELS.map(l=>[m.v[`geopotential_height_${l}hPa`]?.[k],m.v[`temperature_${l}hPa`]?.[k]]).reverse();if(a.some(x=>x[0]==null||x[1]==null))return null;
+  if(a[0][1]>1.5)return a[0][0]+(a[0][1]-1.5)/.0065;
+  for(let i=1;i<a.length;i++){const[z,t]=a[i-1],[y,u]=a[i];if(u>1.5)return z-(1.5-t)/(u-t)*(z-y)}
+  const[z,t]=a.at(-1);return Math.max(0,z-(1.5-t)/.0065)}
 /* Rain in mm: all precipitation, less the snow counted above (1 cm of snow is 10/7 mm of water) */
 function rainSum(m,d,a,b,id){const s=snowSum(m,d,a,b,id);if(s==null)return null;let p=0;for(let h=a+1;h<=b;h++){const x=m.v.precipitation?.[d+'T'+String(h).padStart(2,'0')];if(x==null)return null;p+=x}return Math.max(0,p-s*10/7)}
 /* Picks the weather icon. Half the runs wet: snow or rain. A quarter: "maybe". Otherwise the middle cloud figure decides. */
@@ -255,7 +264,7 @@ function add(s,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)
 function frame(s,H,lo,hi,step){s.replaceChildren();const W=s.clientWidth,L=34,B=36,n=S.days.length,cw=(W-L)/n,y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
   S.days.forEach((d,i)=>{if(d>=TRIP[0]&&d<=TRIP[1])add(s,'rect',{x:L+i*cw,y:8,width:cw+.5,height:H-B-8,style:'fill:var(--trip)'});
     if(d==day)add(s,'rect',{x:L+i*cw+1,y:8,width:cw-2,height:H-B-8,style:'fill:none;stroke:var(--hot);stroke-width:2'})});
-  for(let v=lo;v<=hi;v+=step){add(s,'line',{x1:L,x2:W,y1:y(v),y2:y(v),style:`stroke:var(--${v==0?'mute':'line'})`});add(s,'text',{x:L-6,y:y(v)+4,'text-anchor':'end'},r0(v))}
+  for(let v=lo;v<=hi;v+=step){add(s,'line',{x1:L,x2:W,y1:y(v),y2:y(v),style:`stroke:var(--${v==0?'mute':'line'})`});add(s,'text',{x:L-(v>999?3:6),y:y(v)+4,'text-anchor':'end'},r0(v))}
   S.days.forEach((d,i)=>{const x=L+(i+.5)*cw;add(s,'text',{x,y:H-20,'text-anchor':'middle'},label(d,{weekday:'narrow'}));add(s,'text',{x,y:H-4,'text-anchor':'middle'},+d.slice(8));
     add(s,'rect',{x:L+i*cw,y:0,width:cw,height:H,style:'fill:transparent;cursor:pointer'}).onclick=()=>{day=d;draw()}});
   return{L,cw,y}}
@@ -264,20 +273,23 @@ const span=(p,n)=>[Math.floor(Math.min(...p.map(x=>x[1][0]))/n)*n,Math.ceil(Math
 function fan(s,H,pts,lo,hi,step,mark){const f=frame(s,H,lo,hi,step),X=p=>f.L+p[0]*f.cw,st='pointer-events:none;fill:var(--fan);';
   const area=(a,b)=>'M'+pts.map(p=>X(p)+','+f.y(p[1][a])).join('L')+'L'+[...pts].reverse().map(p=>X(p)+','+f.y(p[1][b])).join('L')+'Z';
   add(s,'path',{d:area(0,4),style:st+'opacity:.25'});add(s,'path',{d:area(1,3),style:st+'opacity:.4'});
-  if(mark!=null&&mark>lo&&mark<hi)add(s,'line',{x1:f.L,x2:s.clientWidth,y1:f.y(mark),y2:f.y(mark),style:'pointer-events:none;stroke:var(--hot);stroke-width:2;stroke-dasharray:6 4'});
-  add(s,'path',{d:'M'+pts.map(p=>X(p)+','+f.y(p[1][2])).join('L'),style:'pointer-events:none;fill:none;stroke:var(--ink);stroke-width:2.5'})}
+  for(const[m]of Array.isArray(mark)?mark:[[mark]]){if(m==null||m<=lo||m>=hi)continue;add(s,'line',{x1:f.L,x2:s.clientWidth,y1:f.y(m),y2:f.y(m),style:'pointer-events:none;stroke:var(--hot);stroke-width:2;stroke-dasharray:6 4'});}
+  add(s,'path',{d:'M'+pts.map(p=>X(p)+','+f.y(p[1][2])).join('L'),style:'pointer-events:none;fill:none;stroke:var(--ink);stroke-width:2.5'});
+  if(Array.isArray(mark))for(const[m,name]of mark)if(m>lo&&m<hi)add(s,'text',{x:s.clientWidth-2,y:f.y(m)-5,'text-anchor':'end',style:'pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px'},name)}
 /* Graphs below the data: key, title, note, step, fixed range, marker line */
-const MORE=[['feel','Feels like (°C)','Dashed line, when in range: −27°C, where frostbite risk rises.',5,null,-27],['cloud','Cloud (%)','',25,[0,100]],['low','Low cloud (%)','From the ECMWF runs only.',25,[0,100]],['fog','Fog chance (%)','A single line, because this is already the share of US runs with visibility under 1 km. Those runs reach about 10 days ahead.',25,[0,100]],['wind','Wind (km/h)','Exposed lifts and ridges will be windier than this.',10],['gust','Gusts (km/h)','Dashed line, when in range: 50 km/h, where lifts may start to close.',10,null,50]];
-$('more').replaceChildren(...MORE.flatMap(([k,t,n])=>{const h=el('h3',t),p=el('p',n,'mute'),v=document.createElementNS(NS,'svg'),a=el('a','Back to the table','top');h.id='g-'+k;v.id='c-'+k;v.setAttribute('height',200);v.setAttribute('role','img');v.setAttribute('aria-label',t+' range by day');a.href='#t-plag';return n?[h,p,v,a]:[h,v,a]}));
+const MORE=[['snowd','New snow each day (cm, 6pm to 6pm)','Bar: middle forecast. Line: 8 runs in 10.'],['line','Snowline altitude (m)','Snow above the line, rain below it. It only matters when something is falling. Dashed lines: the two resorts. From the ECMWF runs only; valleys can hold cold air and stay snowy lower down.',500,null,Object.values(PLACES).map(p=>[p.elev,p.name])],['feel','Feels like (°C)','Dashed line, when in range: −27°C, where frostbite risk rises.',5,null,-27],['cloud','Cloud (%)','',25,[0,100]],['low','Low cloud (%)','From the ECMWF runs only.',25,[0,100]],['fog','Fog chance (%)','A single line, because this is already the share of US runs with visibility under 1 km. Those runs reach about 10 days ahead.',25,[0,100]],['wind','Wind (km/h)','Exposed lifts and ridges will be windier than this.',10],['gust','Gusts (km/h)','Dashed line, when in range: 50 km/h, where lifts may start to close.',10,null,50]];
+$('more').replaceChildren(...MORE.flatMap(([k,t,n])=>{const h=el('h3',t),p=el('p',n,'mute'),v=document.createElementNS(NS,'svg'),a=el('a','Back to the table','top');h.id='g-'+k;v.id='c-'+k;v.setAttribute('height',k=='snowd'?170:200);v.setAttribute('role','img');v.setAttribute('aria-label',t+' range by day');a.href='#t-plag';return n?[h,p,v,a]:[h,v,a]}));
+function bars(s,D){
+  const sn=S.days.map(d=>D[d]?.snow),top=Math.max(10,...sn.map(a=>a?.[4]||0)),step=top>60?20:top>25?10:5,hi=Math.ceil(top/step)*step,f=frame(s,170,0,hi,step);
+  sn.forEach((a,i)=>{if(!a||a[2]==null)return;const x=f.L+(i+.5)*f.cw,w=Math.min(18,f.cw*.5);
+    add(s,'rect',{x:x-w/2,y:f.y(a[2]),width:w,height:f.y(0)-f.y(a[2]),style:'pointer-events:none;fill:var(--fan)'});
+    add(s,'line',{x1:x,x2:x,y1:f.y(a[0]),y2:f.y(a[4]),style:'pointer-events:none;stroke:var(--ink);stroke-width:2'})})}
 function charts(){
   const D=S.place[place],pts=points(D,'t');
   if(pts.length){const[lo,hi]=span(pts,5);fan($('tchart'),240,pts,lo,Math.max(5,hi),5)}
-  const sn=S.days.map(d=>D[d]?.snow),top=Math.max(10,...sn.map(a=>a?.[4]||0)),step=top>60?20:top>25?10:5,hi=Math.ceil(top/step)*step,s=$('schart'),f=frame(s,170,0,hi,step);
-  sn.forEach((a,i)=>{if(!a||a[2]==null)return;const x=f.L+(i+.5)*f.cw,w=Math.min(18,f.cw*.5);
-    add(s,'rect',{x:x-w/2,y:f.y(a[2]),width:w,height:f.y(0)-f.y(a[2]),style:'pointer-events:none;fill:var(--fan)'});
-    add(s,'line',{x1:x,x2:x,y1:f.y(a[0]),y2:f.y(a[4]),style:'pointer-events:none;stroke:var(--ink);stroke-width:2'})})
-  for(const[k,,,step,fix,mark]of MORE){const p=points(S.place.plagne,k),v=$('c-'+k);if(!p.length){v.replaceChildren();add(v,'text',{x:0,y:24},'Did not load. Try Refresh.');continue}
-    const[lo,hi]=fix||(k=='feel'?span(p,step):[0,Math.max(step*2,span(p,step)[1])]);fan(v,200,p,lo,hi,step,mark)}}
+  bars($('schart'),D);
+  for(const[k,,,step,fix,mark]of MORE){const v=$('c-'+k);if(k=='snowd'){bars(v,S.place.plagne);continue}const p=points(S.place.plagne,k);if(!p.length){v.replaceChildren();add(v,'text',{x:0,y:24},'Did not load. Try Refresh.');continue}
+    const[lo,hi]=fix||(k=='feel'?span(p,step):[0,Math.max(k=='line'?2500:step*2,span(p,step)[1])]);fan(v,200,p,lo,hi,step,mark)}}
 
 $('ver').textContent='v'+VERSION;$('reload').onclick=load;
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tchart').clientWidth;if(S&&w&&w!=lastW){lastW=w;charts()}});ro.observe($('tchart'));
