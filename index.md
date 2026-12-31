@@ -8,7 +8,7 @@ layout: default
 - <img class="app-icon" src="assets/icons/ideas-board.png" alt=""> [Ideas Board](https://ideas-board-mu.vercel.app/)
 
 ## Champagny
-- <img class="app-icon" src="assets/icons/champagny-weather.png" alt=""> [Champagny Ski Forecast](champagny-weather/)
+- <img class="app-icon" src="assets/icons/champagny-weather.png?v=2" alt=""> [Champagny Ski Forecast](champagny-weather/)
 - <img class="app-icon" src="assets/icons/champagny-carols.png" alt=""> [Champagny Christmas Carols 2026](champagny-carols/)
 
 ## Apps
@@ -68,4 +68,4 @@ layout: default
 - <img class="app-icon" src="assets/icons/dartmoor-tour.svg" alt=""> [Dartmoor Photography Tour](dartmoor-photo-tour/)
 
 
-v1.22
+v1.23
