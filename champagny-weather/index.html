@@ -92,7 +92,7 @@ footer{margin:32px 0;border-top:1px solid var(--line);padding-top:14px}
 </main>
 <script>
 {
-const VERSION='1.7'; /* Raise this with each change */
+const VERSION='1.8'; /* Raise this with each change */
 /* ---- Settings: change these for another trip ---- */
 const TRIP=['2027-01-05','2027-01-12'];
 const PLACES={plagne:{name:'Plagne Centre',lat:45.507,lon:6.677,elev:1970},village:{name:'Champagny',lat:45.456,lon:6.693,elev:1250}};
@@ -124,7 +124,9 @@ function members(j,src,vars,need='temperature_2m'){const out={};
     const o=out[m[2]||'00']??={src,v:{}},h=o.v[m[1]]={};j.hourly.time.forEach((t,i)=>{const x=j.hourly[k][i];if(x!=null)h[t.slice(0,13)]=x})}
   return Object.values(out).filter(o=>Object.keys(o.v[need]||{}).length)}
 
+let turn=0;
 async function load(){
+  const me=++turn;
   $('stamp').textContent='Loading the latest forecasts…';$('msg').textContent='';$('msg').className='';
   const t=today(),end=TRIP[1]<t?addDay(t,7):TRIP[1],from=addDay(t,-1),runs={plagne:[],village:[]},svc={},fail=[];let air=[];
   const jobs=[];
@@ -136,23 +138,24 @@ async function load(){
   const to=[end,addDay(t,14)].sort()[0];
   const lv=LEVELS.flatMap(l=>[`temperature_${l}hPa`,`geopotential_height_${l}hPa`]);
   jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES.plagne,lv,'ecmwf_ifs025',t,to)).then(j=>{air=members(j,'air',lv,lv[0])}).catch(e=>fail.push('the snowline')));
-  jobs.push(get(url('api.open-meteo.com/v1/forecast',PLACES.plagne,'temperature_2m,snowfall,cloud_cover,wind_gusts_10m',SVC.map(s=>s[0]),t,to)).then(j=>{for(const[s]of SVC){svc[s]={};for(const v of['temperature_2m','snowfall','cloud_cover','wind_gusts_10m']){const a=j.hourly[v+'_'+s];svc[s][v]={};a&&j.hourly.time.forEach((x,i)=>{if(a[i]!=null)svc[s][v][x.slice(0,13)]=a[i]})}}}).catch(e=>fail.push('the weather-service comparison')));
+  /* The comparison comes from a different server, so the page does not wait for it */
+  const extra=get(url('api.open-meteo.com/v1/forecast',PLACES.plagne,'temperature_2m,snowfall,cloud_cover,wind_gusts_10m',SVC.map(s=>s[0]),t,to)).then(j=>{for(const[s]of SVC){svc[s]={};for(const v of['temperature_2m','snowfall','cloud_cover','wind_gusts_10m']){const a=j.hourly[v+'_'+s];svc[s][v]={};a&&j.hourly.time.forEach((x,i)=>{if(a[i]!=null)svc[s][v][x.slice(0,13)]=a[i]})}}}).catch(e=>fail.push('the weather-service comparison'));
   jobs.push(get(url('ensemble-api.open-meteo.com/v1/ensemble',PLACES.plagne,'temperature_2m_p50,snowfall,cloud_cover',GOOG,t,to)).then(j=>{const g=svc[GOOG]={};for(const[a,b]of[['temperature_2m_p50','temperature_2m'],['snowfall','snowfall'],['cloud_cover','cloud_cover']]){g[b]={};j.hourly.time.forEach((x,i)=>{const v=j.hourly[a]?.[i];if(v!=null)g[b][x.slice(0,13)]=v})}}).catch(e=>fail.push('Google')));
-  await Promise.all(jobs);
+  await Promise.all(jobs);if(me!=turn)return;
   if(!runs.plagne.length||!runs.village.length){
-    S=store(CACHE);$('msg').className='err';
+    S=store(CACHE);if(S)S.wait=false;$('msg').className='err';
     $('msg').textContent=S?'Could not reach the forecast service. Showing the last saved forecast.':'Could not reach the forecast service. Check your connection, then tap Refresh. (Chat previews block live data, so open the page in a browser.)';
     if(!S){$('stamp').textContent='No forecast loaded';return}
   }else{
-    S={at:Date.now(),days:[],place:{},svc:{},fail};
+    S={at:Date.now(),days:[],place:{},svc:{},fail,wait:true};
     for(let d=t;d<=end;d=addDay(d,1))S.days.push(d);
     for(const id in runs)S.place[id]=Object.fromEntries(S.days.map(d=>[d,summary(runs[id],d,id)]));
     for(const d of S.days)S.place.plagne[d]?.slots.forEach((s,i)=>{s.line=five(air.map(m=>snowline(m,d+'T'+String(SLOTS[i]).padStart(2,'0'))))});
-    for(const[s]of ROWS)S.svc[s]=svc[s]?Object.fromEntries(S.days.map(d=>[d,svcDay(svc[s],d)])):null;
-    store(CACHE,S);
+    const now=S,fill=()=>{for(const[s]of ROWS)now.svc[s]=svc[s]?Object.fromEntries(now.days.map(d=>[d,svcDay(svc[s],d)])):null;store(CACHE,now)};fill();
     const h=store(HIST)||{};h[t]=Object.fromEntries(S.days.map(d=>[d,{t:S.place.plagne[d]?.noon?.[2],s:S.place.plagne[d]?.snow?.[2]}]));
     for(const k of Object.keys(h).sort().slice(0,-14))delete h[k];store(HIST,h);
-    if(fail.length){$('msg').className='err';$('msg').textContent='Did not load: '+fail.join(', ')+'. Everything else is up to date. Try Refresh in a minute.'}
+    const warn=()=>{if(fail.length){$('msg').className='err';$('msg').textContent='Did not load: '+fail.join(', ')+'. Everything else is up to date. Try Refresh in a minute.'}};warn();
+    extra.then(()=>{if(S!=now||me!=turn)return;now.wait=false;fill();warn();draw()});
   }
   $('stamp').textContent='Loaded '+new Date(S.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(!S.days.includes(day))day=S.days.find(d=>d>=addDay(TRIP[0],1))||S.days[0];
@@ -240,9 +243,9 @@ function draw(){
   table('plag',[['Weather',i=>wx(P.slots[i].wx)],['Temp °C',i=>cell(P.slots[i].t,TEMP),'temp'],['Feels like °C',i=>cell(P.slots[i].feel,TEMP),'feel'],['Snow cm',i=>cell(P.slots[i].snow,SNOW),'snow'],['Cloud %',i=>cell(P.slots[i].cloud,sky),'cloud'],['Low cloud %',i=>cell(P.slots[i].low,LOW),'low'],['Fog chance',i=>pct(P.slots[i].fog),'fog'],['Wind km/h',i=>cell(P.slots[i].wind,WIND(20,40)),'wind'],['Wind from, % agree',i=>wind(P.slots[i].dir)],['Gusts km/h',i=>cell(P.slots[i].gust,WIND(30,50)),'gust']]);mm('plag',P);
   const o=P.odds;$('odds').replaceChildren(...[['More sun than cloud at midday',o.sun],['10 cm or more of new snow',o.snow10],['Gusts of 50 km/h or more (lifts may close)',o.gust],['Feels like −27°C or colder at 9am (frostbite risk rises)',o.cold]].map(([n,v])=>el('li',`${n}: ${v==null?'not available':v+'%'}`)));
   const cloudy=c=>{const td=el('td');td.append(icon(sky(c)),r0(c));return td};const T=$('svc');T.replaceChildren();const h=el('tr');['Service','Temp °C','Snow cm','Cloud %','Gust km/h'].forEach(x=>h.append(el('th',x)));T.append(h);
-  for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td',S.svc[s]?'Not available for this day yet':'Did not load. Try Refresh.');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),cloudy(v.cloud),el('td',r0(v.gust)));T.append(tr)}
+  for(const[s,n]of ROWS){const v=S.svc[s]?.[day],tr=el('tr');tr.append(el('td',n));if(!v||v.lo==null){const td=el('td',S.svc[s]?'Not available for this day yet':S.wait?'Loading…':'Did not load. Try Refresh.');td.colSpan=4;tr.append(td)}else tr.append(el('td',r0(v.lo)+' to '+r0(v.hi)),el('td',r0(v.snow)),cloudy(v.cloud),el('td',r0(v.gust)));T.append(tr)}
   const ns=ROWS.map(([s])=>S.svc[s]?.[day]?.noon).filter(x=>x!=null),a=Math.min(...ns),b=Math.max(...ns);
-  $('agree').textContent=ns.length<2?'Too few services reach this day to compare.':`At midday, ${ns.length} services range from ${r0(a)} to ${r0(b)}°C: ${b-a<=3?'good':b-a<=6?'fair':'poor'} agreement.`;
+  $('agree').textContent=ns.length<2?(S.wait?'Loading the comparison…':SVC.some(([s])=>S.svc[s])?'Too few services reach this day to compare.':'The comparison did not load.'):`At midday, ${ns.length} services range from ${r0(a)} to ${r0(b)}°C: ${b-a<=3?'good':b-a<=6?'fair':'poor'} agreement.`;
   links()}
 /* Links appear only when that site reaches the chosen day */
 function links(){const i=Math.round((Date.parse(day)-Date.parse(today()))/864e5),P=PLACES.plagne,V=PLACES.village,L=[
